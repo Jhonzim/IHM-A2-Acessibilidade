@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo Difícil — Acessibilidade na Web</title>
+<meta name="description" content="Recurso didático sobre acessibilidade digital baseado no eMAG 3.1 e na WCAG 2.2.">
+<meta name="author" content="Disciplina de Interface Homem-Máquina">
+<meta name="theme-color" content="#10203F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Modo Difícil — Acessibilidade na Web">
+<meta property="og:description" content="Um portal público fictício que sabota você de propósito. Cada barreira é a violação literal de uma recomendação do eMAG 3.1.">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310203F'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23F4F4EF' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#10203F;
+  --tinta-70:#4A5570;
+  --papel:#F4F4EF;
+  --branco:#FFFFFF;
+  --linha:#D6D6CE;
+  --sinal:#A81C2E;
+  --sinal-fraco:#F6E4E6;
+  --conforme:#0E6B4F;
+  --conforme-fraco:#E0F0E9;
+  --foco:#1E5BE6;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+/* ————— anel de foco: assinatura visual do projeto ————— */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--foco);
+  outline-offset:3px;
+  border-radius:2px;
+}
+.pular{
+  position:absolute;left:-9999px;top:0;z-index:99;
+  background:var(--tinta);color:#fff;padding:.7rem 1.1rem;font-weight:600;
+}
+.pular:focus{left:8px;top:8px}
+
+/* ————— barra superior ————— */
+.chrome{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:.55rem 1.1rem;
+  background:var(--tinta);color:#EDEFF4;
+  font-size:.8rem;letter-spacing:.02em;
+}
+.chrome__marca{font-family:var(--mono);font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem}
+.passos{display:flex;gap:5px;margin-left:auto;list-style:none;padding:0;margin-block:0}
+.passos li{width:22px;height:5px;background:#3A4666;border-radius:1px}
+.passos li[data-ativo]{background:#EDEFF4}
+.passos li[data-feito]{background:#7C89AC}
+.chrome__saida{
+  font-family:var(--sans);font-size:.78rem;font-weight:600;
+  background:transparent;color:#EDEFF4;border:1.5px solid #6C7899;
+  padding:.34rem .75rem;border-radius:3px;cursor:pointer;
+}
+.chrome__saida:hover{background:#EDEFF4;color:var(--tinta)}
+.chrome__contador{font-family:var(--mono);font-size:.72rem;color:#A9B3CC}
+
+/* ————— palco ————— */
+main{max-width:62rem;margin:0 auto;padding:2.6rem 1.4rem 6rem}
+section[hidden]{display:none !important}
+.olho{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--tinta-70);margin:0 0 .7rem;
+}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.06;margin:0 0 1rem;letter-spacing:-.015em}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.12;margin:0 0 .9rem;letter-spacing:-.01em}
+h3,.h-menor{font-family:var(--sans);font-weight:800;font-size:1rem;letter-spacing:.01em;margin:0 0 .5rem;line-height:1.4}
+p{margin:0 0 1rem;max-width:60ch}
+.guia{font-size:1.08rem;color:var(--tinta-70);max-width:58ch}
+.tarefa{
+  border-left:4px solid var(--tinta);
+  padding:.15rem 0 .15rem 1rem;margin:0 0 1.6rem;
+  font-family:var(--serif);font-size:1.22rem;font-style:italic;
+}
+
+/* ————— botões ————— */
+.btn{
+  font-family:var(--sans);font-size:.95rem;font-weight:600;
+  background:var(--tinta);color:#fff;border:2px solid var(--tinta);
+  padding:.6rem 1.15rem;border-radius:3px;cursor:pointer;
+}
+.btn:hover{background:#1D3059}
+.btn--vazio{background:transparent;color:var(--tinta)}
+.btn--vazio:hover{background:var(--tinta);color:#fff}
+.btn--pequeno{font-size:.82rem;padding:.42rem .8rem}
+.acoes{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+
+/* ————— painel de barreira (área simulada) ————— */
+.simulacao{
+  position:relative;
+  background:var(--branco);
+  border:1px solid var(--linha);
+  padding:1.6rem;
+  margin:0 0 1.6rem;
+}
+.simulacao::before{
+  content:"área simulada";
+  position:absolute;top:-.62rem;left:1rem;
+  background:var(--papel);padding:0 .45rem;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-70);
+}
+
+/* ————— card de insight ————— */
+.insight{
+  border:2px solid var(--tinta);
+  background:var(--branco);
+  padding:1.5rem 1.6rem;margin-top:1.8rem;
+}
+.insight[hidden]{display:none}
+.chip{
+  display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:600;
+  background:var(--sinal-fraco);color:var(--sinal);
+  border:1px solid var(--sinal);padding:.16rem .5rem;border-radius:2px;margin:0 .35rem .35rem 0;
+}
+.chip--ok{background:var(--conforme-fraco);color:var(--conforme);border-color:var(--conforme)}
+.chip--neutro{background:#E8EAF0;color:var(--tinta);border-color:var(--tinta-70)}
+.dado{font-family:var(--serif);font-size:1.15rem}
+.dado strong{font-weight:600;font-variant-numeric:tabular-nums}
+.fonte{font-size:.78rem;color:var(--tinta-70);font-style:italic;margin-top:.9rem;max-width:64ch}
+
+/* ————— fase 1 ————— */
+.baixo-contraste{color:#C9C9C4;background:#F4F4EF;font-size:1.35rem;padding:1.2rem;font-family:var(--mono)}
+.aviso-so-cor{color:#D24352;font-weight:600}
+.deutera{filter:url(#deuteranopia)}
+.foto{width:100%;height:auto;display:block;border:1px solid var(--linha)}
+.campo{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin-top:1rem}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.3rem}
+input[type=text],textarea,select{
+  font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;
+  border:2px solid var(--tinta);border-radius:3px;background:#fff;color:var(--tinta);width:100%;
+}
+textarea{min-height:7rem;resize:vertical}
+
+/* ————— fase 2 ————— */
+.sem-mouse{pointer-events:none;user-select:none}
+.sem-mouse *:focus{outline:none !important}
+.menu-longo{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.menu-longo a{
+  display:block;padding:.35rem .6rem;font-size:.82rem;
+  color:var(--tinta);text-decoration:none;border:1px solid var(--linha);
+}
+.armadilha{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(16,32,63,.94);color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:1.5rem;
+}
+.armadilha[hidden]{display:none}
+.armadilha__caixa{background:var(--branco);color:var(--tinta);padding:1.8rem;max-width:34rem;border:2px solid var(--tinta)}
+.dica{font-family:var(--mono);font-size:.8rem;color:var(--tinta-70);margin-top:.8rem}
+
+/* ————— fase 3 ————— */
+.escuro{background:#07080B;color:#07080B;min-height:15rem;display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:1.6rem}
+.escuro button{background:#07080B;color:#0A0B0F;border:1px solid #0A0B0F;padding:.6rem;font-size:.95rem;cursor:pointer;text-align:left}
+.escuro button:focus-visible{outline:2px solid #16181F;outline-offset:2px}
+.legenda-tela{font-family:var(--mono);font-size:.75rem;color:#2A2E3A;text-align:center;margin-top:.8rem}
+.narracao{
+  font-family:var(--mono);font-size:.9rem;background:#0F1116;color:#9AA3B8;
+  padding:1rem;min-height:6rem;white-space:pre-wrap;border:1px solid #1C202B;
+}
+
+/* ————— fase 4 ————— */
+.player{background:#0F1116;padding:1.1rem;border:1px solid #1C202B}
+.palco-video{height:11rem;background:#171A22;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.falante{width:74px;height:74px;border-radius:50%;background:#39415A}
+.onda{display:flex;gap:5px;align-items:flex-end;height:44px;margin-left:1.1rem}
+.onda span{width:7px;background:#5C6788;height:12px}
+.tocando .onda span{animation:pulso 1.1s ease-in-out infinite}
+.tocando .onda span:nth-child(2){animation-delay:.15s}
+.tocando .onda span:nth-child(3){animation-delay:.3s}
+.tocando .onda span:nth-child(4){animation-delay:.45s}
+.tocando .onda span:nth-child(5){animation-delay:.6s}
+@keyframes pulso{0%,100%{height:12px}50%{height:40px}}
+.faixa-legenda{
+  position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.82);color:#fff;
+  padding:.55rem .8rem;font-size:.95rem;text-align:center;min-height:2.4rem;
+}
+.mudo{font-family:var(--mono);font-size:.72rem;color:#8891A8;margin-top:.6rem}
+
+/* ————— fase 5 ————— */
+.cronometro{font-family:var(--mono);font-size:1.5rem;font-weight:600;color:var(--sinal);font-variant-numeric:tabular-nums}
+.form-ruim input,.form-ruim select{border-color:var(--linha)}
+.form-ruim .rotulo-solto{font-size:.85rem;font-weight:600;color:var(--tinta);margin-bottom:.3rem;display:block}
+.botao-imagem{background:var(--tinta);color:#fff;border:0;padding:.6rem 1.4rem;font-family:var(--serif);font-size:1.05rem;cursor:pointer}
+.erro-generico{background:var(--sinal-fraco);border:1px solid var(--sinal);color:var(--sinal);padding:.7rem .9rem;font-family:var(--mono);font-size:.85rem;margin-top:.9rem}
+.banner-pisca{background:#F2C230;color:#3A2E00;padding:.6rem .9rem;font-weight:600;text-align:center;margin-bottom:1rem}
+.banner-pisca.pulsa{animation:respira 2s ease-in-out infinite}
+@keyframes respira{0%,100%{opacity:1}50%{opacity:.55}}
+.popup-falso{border:2px solid var(--tinta);background:#fff;padding:1rem;margin-bottom:1rem}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+
+/* ————— revelação ————— */
+.revelacao{background:var(--tinta);color:#EDEFF4;margin:-2.6rem -1.4rem 0;padding:4rem 1.4rem 4.5rem}
+.revelacao h2{color:#fff}
+.revelacao p{color:#C3CADB}
+.revelacao .destaque{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2rem);color:#fff;font-style:italic;max-width:32ch}
+.placar{list-style:none;padding:0;margin:2rem 0 0;border-top:1px solid #3A4666}
+.placar li{display:flex;gap:1rem;align-items:baseline;padding:.7rem 0;border-bottom:1px solid #3A4666;opacity:0;transform:translateY(6px)}
+.placar li.visivel{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
+.placar code{font-family:var(--mono);color:#F0A9B2;font-size:.85rem;min-width:9.5rem;display:inline-block}
+.placar span{color:#EDEFF4}
+
+/* ————— construtor ————— */
+.oficina{display:grid;grid-template-columns:1fr;gap:1.4rem}
+@media(min-width:56rem){.oficina{grid-template-columns:1fr 1fr}}
+.correcoes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5rem}
+.correcoes button{
+  width:100%;text-align:left;background:#fff;border:1.5px solid var(--linha);
+  padding:.7rem .85rem;cursor:pointer;font-family:var(--sans);font-size:.9rem;color:var(--tinta);
+  display:flex;justify-content:space-between;gap:.8rem;align-items:center;
+}
+.correcoes button:hover{border-color:var(--tinta)}
+.correcoes button[aria-pressed=true]{background:var(--conforme-fraco);border-color:var(--conforme);color:var(--conforme);font-weight:600}
+.correcoes code{font-family:var(--mono);font-size:.72rem;opacity:.8;white-space:nowrap}
+.medidor{border:2px solid var(--tinta);height:2.1rem;position:relative;background:#fff;margin-bottom:1rem}
+.medidor__barra{height:100%;background:var(--conforme);width:0;transition:width .4s ease}
+.medidor__valor{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:600;font-size:.9rem;mix-blend-mode:difference;color:#fff}
+.previa{border:1px solid var(--linha);background:#fff;padding:1.1rem;font-size:.9rem}
+.previa .p-titulo{color:#C9C9C4;font-size:1.15rem;font-family:var(--serif);margin-bottom:.5rem}
+.previa.ok-contraste .p-titulo{color:var(--tinta)}
+.previa .p-img{background:#E6E6DF;height:3.4rem;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:#9A9A93;margin-bottom:.6rem}
+.previa.ok-alt .p-img{color:var(--conforme);background:var(--conforme-fraco)}
+.previa .p-link{color:var(--tinta);text-decoration:underline}
+.previa .p-campo{border:1px solid var(--linha);height:2rem;margin-top:.3rem}
+.previa .p-rotulo{display:none;font-size:.8rem;font-weight:600}
+.previa.ok-label .p-rotulo{display:block}
+.previa .p-foco{outline:0;border:1px dashed var(--linha);padding:.3rem;margin-top:.6rem;font-size:.8rem}
+.previa.ok-foco .p-foco{outline:3px solid var(--foco);outline-offset:2px;border-color:transparent}
+.previa .p-legenda{display:none;background:#000;color:#fff;font-size:.75rem;padding:.25rem .4rem;margin-top:.3rem}
+.previa.ok-legenda .p-legenda{display:block}
+.previa .p-tempo{color:var(--sinal);font-family:var(--mono);font-size:.78rem;margin-top:.6rem}
+.previa.ok-tempo .p-tempo{color:var(--conforme)}
+.previa .p-aviso{color:#D24352;font-weight:600;font-size:.85rem}
+.previa.ok-cor .p-aviso::before{content:"Atenção: ";color:var(--tinta)}
+
+/* ————— auditoria ————— */
+.relatorio{border:2px solid var(--linha);background:#fff;padding:1.4rem;font-family:var(--mono);font-size:.85rem}
+.nota{font-size:3rem;font-weight:600;color:var(--conforme);line-height:1;font-variant-numeric:tabular-nums}
+.passos-emag{list-style:none;counter-reset:p;padding:0;margin:1.2rem 0 0}
+.passos-emag li{counter-increment:p;padding:.6rem 0 .6rem 2.6rem;position:relative;border-top:1px solid var(--linha)}
+.passos-emag li::before{content:counter(p);position:absolute;left:0;top:.55rem;font-family:var(--mono);font-weight:600;color:var(--tinta-70);border:1.5px solid var(--linha);width:1.7rem;height:1.7rem;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.passos-emag li[data-ignorado]::before{color:var(--sinal);border-color:var(--sinal)}
+
+/* ————— final ————— */
+.manifesto{font-family:var(--serif);font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.28;max-width:24ch;margin:0 0 1.6rem}
+.creditos{font-size:.82rem;color:var(--tinta-70);border-top:1px solid var(--linha);padding-top:1.2rem;margin-top:2rem}
+.creditos ul{padding-left:1.1rem;margin:.5rem 0}
+.creditos li{margin-bottom:.35rem;max-width:72ch}
+.tabela-principios{width:100%;border-collapse:collapse;font-size:.88rem;margin:1rem 0}
+.tabela-principios caption{text-align:left;font-weight:600;padding-bottom:.5rem;font-size:.85rem}
+.tabela-principios th,.tabela-principios td{border:1px solid var(--linha);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.tabela-principios th{background:#EAEAE3}
+
+/* ————— rodapé de apresentação ————— */
+.rodape-apres{
+  position:fixed;left:0;right:0;bottom:0;z-index:35;
+  background:var(--branco);border-top:1px solid var(--linha);
+  display:flex;gap:.6rem;align-items:center;padding:.45rem 1rem;font-size:.78rem;
+}
+.rodape-apres .titulo-cena{font-family:var(--mono);font-size:.72rem;color:var(--tinta-70);margin-right:auto;text-transform:uppercase;letter-spacing:.1em}
+.ajuda{
+  position:fixed;inset:auto 1rem 3.6rem auto;z-index:36;max-width:23rem;
+  background:var(--tinta);color:#EDEFF4;padding:1rem 1.1rem;font-size:.82rem;
+}
+.ajuda[hidden]{display:none}
+.ajuda kbd{font-family:var(--mono);background:#2A3556;padding:.1rem .35rem;border-radius:2px;font-size:.76rem}
+.ajuda ul{padding-left:1.1rem;margin:.5rem 0 0}
+.vlibras-aviso{font-size:.78rem;color:var(--tinta-70)}
+.oculto-visual{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+
+/* ————— barra de acessibilidade (eMAG cap. 4) ————— */
+.barra-a11y{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.barra-a11y button{
+  font-family:var(--sans);font-size:.74rem;font-weight:600;
+  background:transparent;color:#EDEFF4;border:1.5px solid #6C7899;
+  padding:.28rem .6rem;border-radius:3px;cursor:pointer;
+}
+.barra-a11y button:hover{background:#EDEFF4;color:var(--tinta)}
+.barra-a11y button[aria-pressed=true]{background:#EDEFF4;color:var(--tinta);border-color:#EDEFF4}
+.barra-a11y kbd{font-family:var(--mono);font-size:.66rem;opacity:.75;margin-left:.25rem}
+
+/* ————— estado reversível da etapa 3 ————— */
+.escuro.claro{background:var(--branco);color:var(--tinta)}
+.escuro.claro button{background:var(--branco);color:var(--tinta);border:1.5px solid var(--tinta)}
+.escuro.claro button:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+
+/* ————— aviso de gatilho (RNF08) ————— */
+.gatilho{border:2px solid var(--sinal);background:var(--sinal-fraco);padding:1.3rem 1.5rem;margin:0 0 1.6rem}
+.gatilho h3{color:var(--sinal)}
+.gatilho[hidden]{display:none}
+
+/* ————— QR code do encerramento ————— */
+.cartao-qr{
+  display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center;
+  border:2px solid var(--tinta);background:var(--branco);padding:1.4rem;margin:2rem 0 0;
+}
+.cartao-qr svg{width:172px;height:172px;display:block;background:#fff;flex:none}
+.cartao-qr .endereco{font-family:var(--mono);font-size:.82rem;word-break:break-all;max-width:30ch}
+
+/* ————— alto contraste: inversão global, inclusive nas áreas simuladas ————— */
+:root[data-contraste=alto] *:not(svg):not(svg *){
+  background-color:#000 !important;
+  color:#FFF !important;
+  border-color:#FFF !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+:root[data-contraste=alto] a,
+:root[data-contraste=alto] code,
+:root[data-contraste=alto] .chip,
+:root[data-contraste=alto] .cronometro,
+:root[data-contraste=alto] .nota{color:#FFD400 !important}
+:root[data-contraste=alto] button{color:#FFD400 !important;border:2px solid #FFD400 !important}
+:root[data-contraste=alto] button[aria-pressed=true]{background:#FFD400 !important;color:#000 !important}
+:root[data-contraste=alto] :focus-visible{outline:3px solid #FFD400 !important;outline-offset:3px}
+:root[data-contraste=alto] .medidor__barra{background:#FFD400 !important}
+:root[data-contraste=alto] .medidor__valor{mix-blend-mode:normal !important}
+:root[data-contraste=alto] .passos li[data-ativo]{background:#FFD400 !important}
+:root[data-contraste=alto] .passos li[data-feito]{background:#FFF !important}
+:root[data-contraste=alto] .cartao-qr svg rect{fill:#000}
+:root[data-contraste=alto] .cartao-qr svg path{fill:#FFF}
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <filter id="deuteranopia">
+    <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/>
+  </filter>
+</svg>
+
+<a class="pular" href="#conteudo" accesskey="1">Ir para o conteúdo [1]</a>
+<a class="pular" href="#barraA11y" accesskey="2">Ir para a barra de acessibilidade [2]</a>
+<a class="pular" href="#controles" accesskey="4">Ir para os controles de navegação [4]</a>
+
+<header class="chrome">
+  <span class="chrome__marca">Portal do Cidadão</span>
+  <span class="chrome__contador" id="rotuloEtapa">Etapa 1 de 12</span>
+  <ol class="passos" id="passos" aria-hidden="true"></ol>
+  <nav class="barra-a11y" id="barraA11y" tabindex="-1" aria-label="Barra de acessibilidade">
+    <button type="button" id="btnContraste" aria-pressed="false">Alto contraste</button>
+    <button type="button" class="chrome__saida" id="btnSair" aria-pressed="true">Sair do Modo Difícil</button>
+  </nav>
+</header>
+
+<p class="oculto-visual" role="status" aria-live="polite" id="aviso"></p>
+
+<main id="conteudo">
+
+<!-- ══════════════ 0. PORTAL ══════════════ -->
+<section id="cena-0" aria-labelledby="t0">
+  <p class="olho">Serviço público digital · Agendamento</p>
+  <h1 id="t0">Agende sua consulta</h1>
+  <p class="guia">Serviço disponível 24 horas. Tenha em mãos o número do protocolo enviado por mensagem. O atendimento presencial continua disponível nas unidades regionais.</p>
+  <div class="simulacao">
+    <h2 class="h-menor">Antes de começar</h2>
+    <p style="font-size:.92rem">Este serviço segue as diretrizes de acessibilidade do Governo Federal. Em caso de dificuldade de acesso, procure a ouvidoria.</p>
+    <ul class="menu-longo">
+      <li><a href="#cena-0">Alto contraste</a></li>
+      <li><a href="#cena-0">Aumentar fonte</a></li>
+      <li><a href="#cena-0">VLibras</a></li>
+      <li><a href="#cena-0">Acessibilidade</a></li>
+    </ul>
+    <p class="vlibras-aviso">Recursos de acessibilidade disponíveis nesta página.</p>
+  </div>
+  <div class="acoes">
+    <button type="button" class="btn" data-ir="1">Iniciar agendamento</button>
+  </div>
+</section>
+
+<!-- ══════════════ 1. CONTRASTE ══════════════ -->
+<section id="cena-1" hidden aria-labelledby="t1">
+  <p class="olho">Etapa 1 · Confirmação de protocolo</p>
+  <h2 id="t1">Informe o código do protocolo</h2>
+  <p class="tarefa">Leia o código exibido abaixo e digite-o para continuar.</p>
+
+  <div class="simulacao" id="areaContraste">
+    <p class="baixo-contraste" id="codigoProtocolo">Código: 7K3M9</p>
+    <p style="font-size:.92rem"><span class="aviso-so-cor">Este agendamento exige comparecimento com 30 minutos de antecedência.</span> Demais orientações no comprovante.</p>
+    <div class="campo">
+      <div style="flex:1;min-width:12rem">
+        <label for="protocolo">Código do protocolo</label>
+        <input type="text" id="protocolo" autocomplete="off" placeholder="Digite o código">
+      </div>
+      <button type="button" class="btn" id="btnProtocolo">Confirmar</button>
+    </div>
+    <p id="erroProtocolo" class="erro-generico" hidden>Código não confere.</p>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio btn--pequeno" id="btnDaltonismo" aria-pressed="false">Simular deuteranopia</button>
+    <button type="button" class="btn btn--vazio btn--pequeno" data-revelar="1">Não consigo ler</button>
+  </div>
+
+  <div class="insight" id="insight-1" hidden tabindex="-1">
+    <p class="olho">Barreira 1 · O que foi violado</p>
+    <p><span class="chip">eMAG 4.1</span><span class="chip">eMAG 4.2</span><span class="chip chip--neutro">WCAG 1.4.3 (AA)</span><span class="chip chip--neutro">WCAG 1.4.1 (A)</span></p>
+    <h3>Contraste mínimo e informação transmitida apenas por cor</h3>
+    <p>O código estava em razão de contraste de <strong>1,5:1</strong> — cinza <code>#C9C9C4</code> sobre fundo <code>#F4F4EF</code>. O eMAG exige no mínimo <strong>4,5:1</strong> entre primeiro plano e plano de fundo, e <strong>7:1</strong> para a folha de alto contraste. O aviso sobre o horário estava marcado só pela cor vermelha — quem tem daltonismo não vê distinção alguma.</p>
+    <p class="dado">Yan e Ramachandran avaliaram 479 aplicativos Android e encontraram violações de acessibilidade em <strong>94,8%</strong> deles. Baixo contraste de texto está entre as causas principais.</p>
+    <p>Isso não atinge só quem tem baixa visão. Atinge presbiopia, monitor ruim, projetor desbotado e você lendo o celular no sol.</p>
+    <p class="fonte">eMAG 3.1, recomendações 4.1 e 4.2. Dados de Yan &amp; Ramachandran (2019), citados em Garcia, Fortes e Rodrigues (IHC 2025).</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="2">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 2. SEM MOUSE ══════════════ -->
+<section id="cena-2" hidden aria-labelledby="t2">
+  <p class="olho">Etapa 2 · Escolha da unidade</p>
+  <h2 id="t2">Selecione a unidade de atendimento</h2>
+  <p class="tarefa">O mouse foi desativado nesta etapa. Chegue ao botão “Avançar” usando apenas a tecla Tab.</p>
+  <p class="dica">Contagem de Tab: <strong id="contaTab">0</strong></p>
+
+  <div class="simulacao sem-mouse" id="areaTeclado">
+    <ul class="menu-longo" id="menuLongo"></ul>
+    <p style="font-size:.92rem">Unidade sugerida conforme seu endereço cadastrado: <strong>Unidade Centro</strong>.</p>
+    <div class="acoes">
+      <button type="button" class="btn" id="btnAvancarTeclado" tabindex="9">Avançar</button>
+      <button type="button" class="btn btn--vazio" id="btnAbrirModal" tabindex="3">Ver mapa</button>
+    </div>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio btn--pequeno" data-revelar="2">Desisti</button>
+  </div>
+
+  <div class="insight" id="insight-2" hidden tabindex="-1">
+    <p class="olho">Barreira 2 · O que foi violado</p>
+    <p><span class="chip">eMAG 2.1</span><span class="chip">eMAG 4.4</span><span class="chip">eMAG 1.4</span><span class="chip">eMAG 1.5</span><span class="chip">eMAG 1.9</span></p>
+    <h3>Operação por teclado, foco visível e ordem de tabulação</h3>
+    <p>Quatro sabotagens ao mesmo tempo: o contorno de foco foi removido, a ordem de tabulação foi embaralhada com <code>tabindex</code> arbitrário, um menu de 12 itens foi colocado antes do conteúdo e a janela do mapa prendia o foco.</p>
+    <p>O eMAG 4.4 exige que o elemento com foco seja visualmente evidente, com borda de no mínimo <strong>2px</strong>, e proíbe removê-la. O eMAG 1.5 determina que <strong>o primeiro link da página seja “ir para o conteúdo”</strong> — nesta apresentação ele existe: pressione Tab a partir do topo.</p>
+    <p class="dado">Você pressionou Tab <strong id="tabFinal">0</strong> vezes. Com a âncora do eMAG 1.5, seriam duas.</p>
+    <p>Isso atinge deficiência motora, tremor, amputação — e também trackpad quebrado, mouse sem pilha e usuário avançado.</p>
+    <p class="fonte">eMAG 3.1, recomendações 1.4, 1.5, 1.9, 2.1 e 4.4. WCAG 2.2, critérios 2.1.1, 2.1.2, 2.4.3 e 2.4.7.</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="3">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 3. SEM MONITOR ══════════════ -->
+<section id="cena-3" hidden aria-labelledby="t3">
+  <p class="olho">Etapa 3 · Escolha do serviço</p>
+  <h2 id="t3">A tela está apagada</h2>
+  <p class="tarefa">Descubra, apenas pelo áudio, qual das três opções leva ao agendamento.</p>
+  <p class="guia">Feche os olhos. É assim que a página abaixo chega para quem usa leitor de tela.</p>
+
+  <div class="acoes" style="margin-bottom:1rem">
+    <button type="button" class="btn" id="btnNarrar">Ouvir a página</button>
+    <button type="button" class="btn btn--vazio btn--pequeno" id="btnPararNarracao">Parar narração</button>
+  </div>
+
+  <div class="simulacao">
+    <div class="escuro" id="areaEscura">
+      <button type="button" data-opcao="1">Clique aqui</button>
+      <button type="button" data-opcao="2">Saiba mais</button>
+      <button type="button" data-opcao="3">Clique aqui</button>
+    </div>
+    <p class="narracao" id="narracao">A narração aparecerá aqui.</p>
+    <p class="legenda-tela">A transcrição acima existe para a apresentação projetada e para quem não tem áudio.</p>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio btn--pequeno" data-revelar="3">Escolhi no escuro</button>
+  </div>
+
+  <div class="insight" id="insight-3" hidden tabindex="-1">
+    <p class="olho">Barreira 3 · O que foi violado</p>
+    <p><span class="chip">eMAG 3.5</span><span class="chip">eMAG 3.6</span><span class="chip">eMAG 1.2</span><span class="chip">eMAG 1.3</span><span class="chip">eMAG 3.3</span></p>
+    <h3>Links sem significado, imagens sem alternativa, HTML sem semântica</h3>
+    <p>Não havia como acertar. Os três links diziam a mesma coisa e nenhum deles dizia nada. O eMAG 3.5 <strong>proíbe expressamente</strong> textos como “clique aqui”, “saiba mais” e “veja mais”, porque muitos usuários de leitor de tela navegam pulando de link em link, fora do contexto do parágrafo.</p>
+    <p>Somam-se a isso imagens sem <code>alt</code> (3.6), ausência de hierarquia de cabeçalhos H1–H6 (1.3) e título de página não descritivo (3.3) — o título é a <em>primeira</em> coisa que o leitor de tela anuncia.</p>
+    <div class="acoes">
+      <button type="button" class="btn btn--vazio btn--pequeno" id="btnSemantica">Ligar a semântica e ouvir de novo</button>
+    </div>
+    <p class="fonte">eMAG 3.1, recomendações 1.2, 1.3, 3.3, 3.5 e 3.6. Problemas P3 e P6 no mapeamento de Dias et al. (2021).</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="4">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 4. TEXTO ALTERNATIVO ══════════════ -->
+<section id="cena-4" hidden aria-labelledby="t4">
+  <p class="olho">Etapa 4 · Desafio invertido</p>
+  <h2 id="t4">Agora escreva você</h2>
+  <p class="tarefa">Descreva a imagem abaixo para alguém que não pode vê-la.</p>
+  <p class="guia">Olhe com atenção antes de escrever. Ninguém vai te dizer o que está ali.</p>
+
+  <div class="simulacao">
+    <figure style="margin:0 0 1rem">
+      <svg id="fotoCena" viewBox="0 0 620 230" class="foto" role="img"
+           aria-label="Imagem a ser descrita nesta etapa. A descrição é justamente o exercício — ela será exibida em texto após a avaliação.">
+        <defs>
+          <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8FC4E8"/><stop offset="100%" stop-color="#D6E9F5"/>
+          </linearGradient>
+          <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2E7F72"/><stop offset="100%" stop-color="#5FAE9C"/>
+          </linearGradient>
+        </defs>
+        <rect width="620" height="230" fill="url(#ceu)"/>
+        <circle cx="88" cy="44" r="19" fill="#FBE38A"/>
+        <ellipse cx="470" cy="40" rx="52" ry="16" fill="#F2F7FB" opacity=".92"/>
+        <ellipse cx="512" cy="48" rx="38" ry="13" fill="#F2F7FB" opacity=".92"/>
+        <path d="M430 108 L487 34 L545 108 Z" fill="#2F5A46"/>
+        <path d="M508 108 L556 48 L604 108 Z" fill="#3B6B54"/>
+        <g fill="#B9C3CC">
+          <rect x="300" y="66" width="17" height="42"/><rect x="322" y="54" width="14" height="54"/>
+          <rect x="341" y="72" width="19" height="36"/><rect x="365" y="60" width="15" height="48"/>
+          <rect x="385" y="78" width="18" height="30"/>
+        </g>
+        <rect x="0" y="104" width="620" height="46" fill="url(#mar)"/>
+        <path d="M0 148 Q310 132 620 148 L620 230 L0 230 Z" fill="#E8DCC0"/>
+        <g id="praiaCena"></g>
+      </svg>
+      <figcaption style="font-size:.78rem;color:var(--tinta-70);margin-top:.4rem">Ilustração produzida para este exercício. Nenhuma descrição foi fornecida — escrevê-la é a tarefa.</figcaption>
+    </figure>
+    <label for="altText">Texto alternativo</label>
+    <textarea id="altText" placeholder="Escreva aqui a descrição que apareceria no atributo alt."></textarea>
+    <div class="acoes">
+      <button type="button" class="btn" id="btnAvaliarAlt">Avaliar minha descrição</button>
+    </div>
+    <div id="resultadoAlt" hidden style="margin-top:1.2rem"></div>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio btn--pequeno" data-revelar="4">Pular para o resultado</button>
+  </div>
+
+  <div class="insight" id="insight-4" hidden tabindex="-1">
+    <p class="olho">Barreira 4 · O diagnóstico brasileiro</p>
+    <p><span class="chip">eMAG 3.6</span><span class="chip chip--neutro">WCAG 1.1.1 (A)</span><span class="chip chip--neutro">ABNT NBR 17060</span></p>
+    <h3>Escrever alt é mais difícil do que parece — e quase ninguém escreve bem</h3>
+    <p>Nunes, Castro, Lima, Morais e Monteiro analisaram <strong>38 portais de notícias brasileiros</strong> avaliando a descrição de fotos de pessoas, lugares e situações segundo as 12 perguntas propostas por Nardi (2021).</p>
+    <table class="tabela-principios">
+      <caption>Presença e qualidade do texto alternativo em 38 portais de notícias</caption>
+      <thead><tr><th scope="col">Categoria</th><th scope="col">Tem alt</th><th scope="col">Atende ao Nível Principal</th><th scope="col">Atende ao Nível Detalhado</th></tr></thead>
+      <tbody>
+        <tr><td>Pessoas</td><td>73,7%</td><td>33,3%</td><td>16,7%</td></tr>
+        <tr><td>Lugares</td><td>91,4%</td><td>23,6%</td><td>12,5%</td></tr>
+        <tr><td>Situações sociais</td><td>53,3%</td><td>35,9%</td><td>15,1%</td></tr>
+      </tbody>
+    </table>
+    <p>Um dos portais descreveu a foto de uma atriz premiada apenas como <em>“Fernanda Torres”</em>. O atributo existe, o validador automático aprova, e o conteúdo continua inacessível.</p>
+    <p class="dado">No mesmo estudo, a IA sem instrução específica <strong>errou o assunto principal</strong>: descreveu os textos gráficos do painel de fundo em vez da pessoa em primeiro plano. Com o prompt estruturado nas 12 perguntas, o resultado melhorou muito. A conclusão dos autores: IA gera a primeira versão, humano revisa. Nunca a IA sozinha.</p>
+    <p class="fonte">Nunes et al., “Uma imagem não vale nada sem palavras” (IHC 2025). Modelo de descrição de Nardi (2021), UNIRIO.</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="5">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 5. SEM ÁUDIO ══════════════ -->
+<section id="cena-5" hidden aria-labelledby="t5">
+  <p class="olho">Etapa 5 · Orientações em vídeo</p>
+  <h2 id="t5">Assista ao vídeo de orientação</h2>
+  <p class="tarefa">Responda: qual documento o vídeo diz que você precisa levar?</p>
+
+  <div class="simulacao">
+    <div class="player" id="player">
+      <div class="palco-video" id="palcoVideo">
+        <div class="falante"></div>
+        <div class="onda"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="faixa-legenda" id="faixaLegenda" hidden></p>
+      </div>
+      <div class="acoes" style="margin-top:.8rem">
+        <button type="button" class="btn btn--pequeno" id="btnTocarVideo">Reproduzir</button>
+        <button type="button" class="btn btn--vazio btn--pequeno" id="btnLegenda" aria-pressed="false" hidden>Ativar legenda</button>
+      </div>
+      <p class="mudo" id="avisoMudo">Sem legenda · sem transcrição · sem Libras</p>
+    </div>
+
+    <div style="margin-top:1.2rem">
+      <h3>Qual documento levar?</h3>
+      <div class="acoes">
+        <button type="button" class="btn btn--vazio btn--pequeno" data-resposta-video>Documento com foto</button>
+        <button type="button" class="btn btn--vazio btn--pequeno" data-resposta-video>Comprovante de residência</button>
+        <button type="button" class="btn btn--vazio btn--pequeno" data-resposta-video>Cartão do SUS</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight" id="insight-5" hidden tabindex="-1">
+    <p class="olho">Barreira 5 · O que foi violado</p>
+    <p><span class="chip">eMAG 5.1</span><span class="chip">eMAG 5.2</span><span class="chip">eMAG 5.3</span><span class="chip">eMAG 5.4</span></p>
+    <h3>Vídeo sem legenda, sem transcrição, sem audiodescrição e sem controle</h3>
+    <p>Você chutou. Não havia informação suficiente para responder — exatamente o que acontece com uma pessoa surda diante de um vídeo institucional sem legenda.</p>
+    <p>O eMAG separa quatro obrigações distintas que costumam ser confundidas: <strong>legenda</strong> para quem não ouve o diálogo (5.1), <strong>transcrição</strong> descritiva do áudio (5.2), <strong>audiodescrição</strong> do que é mostrado e não é falado (5.3) e <strong>controle</strong> para pausar, parar e ajustar o volume (5.4). Uma não substitui a outra.</p>
+    <p class="dado">Efeito calçada rebaixada: a legenda nasceu para pessoas surdas e hoje é usada pela maioria dos jovens assistindo vídeo sem som no ônibus. Todo investimento em acessibilidade transborda para o público geral.</p>
+    <p>No diagnóstico dos 80 serviços públicos prioritários, VLibras ou atendimento em Libras foi o recurso mais citado — <strong>11 dos 21 órgãos</strong>. É a medida mais adotada do país, e ainda assim aplicada de forma irregular.</p>
+    <p class="fonte">eMAG 3.1, recomendações 5.1 a 5.4. Nunes, Pacheco, Souza e Monteiro (IHC 2025).</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="6">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 6. PRESSA E CONFUSÃO ══════════════ -->
+<section id="cena-6" hidden aria-labelledby="t6">
+  <p class="olho">Etapa 6 · Dados do requerente</p>
+  <h2 id="t6">Preencha o formulário</h2>
+  <p class="tarefa">Conclua o cadastro antes que a sessão expire.</p>
+
+  <div class="gatilho" id="gatilho">
+    <h3>Aviso antes de continuar</h3>
+    <p style="font-size:.92rem;margin-bottom:.4rem">Esta etapa contém um aviso que <strong>pulsa lentamente</strong> (ciclo de 2 segundos) e um cronômetro regressivo. Não há estroboscopia: o eMAG 2.6 proíbe intermitência de tela porque pode desencadear crise em pessoas com epilepsia fotossensível, e a simulação respeita esse limite.</p>
+    <p style="font-size:.92rem;margin-bottom:.8rem">Se o seu sistema estiver configurado para reduzir animações, a pulsação já vem desligada. Você pode pular esta etapa sem prejuízo para o restante.</p>
+    <div class="acoes" style="margin-top:0">
+      <button type="button" class="btn" id="btnAceitarGatilho">Entendi, continuar</button>
+      <button type="button" class="btn btn--vazio" data-revelar="6">Pular a simulação e ver a explicação</button>
+    </div>
+  </div>
+
+  <div class="simulacao" id="areaPressa" hidden>
+    <p class="banner-pisca pulsa" id="bannerPisca">SESSÃO EXPIRA EM BREVE</p>
+    <p style="display:flex;gap:.8rem;align-items:baseline"><span class="cronometro" id="cronometro">00:15</span> <span style="font-size:.85rem;color:var(--tinta-70)">Tempo restante para conclusão</span></p>
+
+    <div class="popup-falso" id="popupFalso">
+      <h3>Avaliação de satisfação</h3>
+      <p style="font-size:.9rem;margin-bottom:.6rem">Como você avalia este serviço? Sua opinião é importante para nós.</p>
+      <button type="button" class="btn btn--pequeno" id="btnFecharPopup">Fechar</button>
+    </div>
+
+    <div class="form-ruim grade2">
+      <div>
+        <label class="rotulo-solto" data-para="campoA">Nome</label>
+        <input type="text" id="campoA" autocomplete="off">
+      </div>
+      <div>
+        <label class="rotulo-solto" data-para="campoB">CPF do titular do benefício</label>
+        <input type="text" id="campoB" autocomplete="off">
+      </div>
+      <div>
+        <label class="rotulo-solto" data-para="campoC">NIS/PIS/PASEP conforme CadÚnico</label>
+        <input type="text" id="campoC" autocomplete="off">
+      </div>
+      <div>
+        <label class="rotulo-solto" data-para="campoD">Modalidade de fruição do atendimento</label>
+        <select id="campoD">
+          <option value="">Selecione…</option>
+          <option value="p">Presencial</option>
+          <option value="r">Remota</option>
+          <option value="h">Híbrida</option>
+        </select>
+      </div>
+    </div>
+    <div class="acoes">
+      <button type="button" class="botao-imagem" id="btnEnviarRuim">Enviar</button>
+    </div>
+    <p class="erro-generico" id="erroForm" hidden>Erro 0x8007. Verifique os dados informados e tente novamente.</p>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio btn--pequeno" data-revelar="6">Ver o que aconteceu</button>
+  </div>
+
+  <div class="insight" id="insight-6" hidden tabindex="-1">
+    <p class="olho">Barreira 6 · O que foi violado</p>
+    <p><span class="chip">eMAG 6.1</span><span class="chip">eMAG 6.2</span><span class="chip">eMAG 6.3</span><span class="chip">eMAG 6.4</span><span class="chip">eMAG 2.5</span><span class="chip">eMAG 2.6</span><span class="chip">eMAG 1.9</span><span class="chip">eMAG 3.11</span><span class="chip">eMAG 3.12</span></p>
+    <h3>Formulário hostil, tempo imposto e linguagem inacessível</h3>
+    <p>Os rótulos até eram elementos <code>label</code>, mas <strong>sem o atributo <code>for</code></strong> apontando para o <code>id</code> do campo — visualmente idêntico, e para um leitor de tela apenas “caixa de edição”, sem dizer de quê (6.2). O erro não informou qual campo estava errado. O último campo <strong>recarregava a página sozinho</strong> ao ser alterado, apagando o que já tinha sido digitado: é a mudança de contexto automática que o eMAG 6.4 proíbe. O limite de tempo não podia ser desligado nem prolongado, o que o eMAG 2.5 exige. O aviso pulsava, o pop-up não foi solicitado (1.9) e a linguagem exigia muito mais que o ensino fundamental, contrariando o 3.11 e o 3.12.</p>
+    <p>Desligue o Modo Difícil na barra do topo e volte a esta etapa: os mesmos campos passam a ter <code>label for</code>, o cronômetro para, o aviso deixa de pulsar e o <code>select</code> para de recarregar. Nada mais mudou.</p>
+    <p class="dado">O espectro é maior do que parece: deficiência <strong>permanente</strong> (um braço), <strong>temporária</strong> (braço quebrado) e <strong>situacional</strong> (segurando uma criança no colo). Acessibilidade deixa de ser “para eles” e passa a ser “para todos, uma hora ou outra”.</p>
+    <p>Nota de segurança: nesta simulação o aviso pulsa lentamente e de forma proposital. O eMAG 2.6 proíbe intermitência real de tela porque pode desencadear crise em pessoas com epilepsia fotossensível.</p>
+    <p class="fonte">eMAG 3.1, recomendações 1.9, 2.5, 2.6, 3.11, 3.12 e 6.1 a 6.4.</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="7">Continuar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 7. REVELAÇÃO ══════════════ -->
+<section id="cena-7" hidden aria-labelledby="t7">
+  <div class="revelacao">
+    <p class="olho" style="color:#8E9CBE">A virada</p>
+    <h2 id="t7">Nada disso era bug.</h2>
+    <p class="destaque">Cada barreira que você sentiu viola uma recomendação numerada do eMAG.</p>
+    <p style="margin-top:1.4rem">O eMAG é obrigatório em todo sítio do governo brasileiro desde a Portaria SLTI nº 3, de 7 de maio de 2007. A Lei Brasileira de Inclusão (13.146/2015) estende a exigência a qualquer site mantido por empresa com sede no país.</p>
+    <p><strong style="color:#fff">Fora das áreas simuladas, esta página foi construída seguindo as recomendações do eMAG.</strong> Pressione Tab e percorra a navegação. Ligue seu leitor de tela. Aumente a fonte em 200%. O contorno de foco está lá, os rótulos estão associados, o primeiro link leva ao conteúdo.</p>
+    <p>Não afirmamos conformidade total: isso exigiria validação manual completa e teste com usuários reais, e é exatamente sobre isso que falaremos daqui a duas telas.</p>
+    <p>A barreira não estava em você. Estava em uma decisão que alguém tomou — e que alguém pode desfazer.</p>
+    <ol class="placar" id="placar">
+      <li><code>eMAG 4.1 / 4.2</code><span>Contraste abaixo de 4,5:1 e informação transmitida só por cor</span></li>
+      <li><code>eMAG 2.1 / 4.4</code><span>Foco invisível, ordem de tabulação quebrada, armadilha de teclado</span></li>
+      <li><code>eMAG 3.5 / 3.6</code><span>Links sem significado e imagens sem alternativa textual</span></li>
+      <li><code>eMAG 3.6</code><span>Texto alternativo presente, porém vazio de conteúdo</span></li>
+      <li><code>eMAG 5.1–5.4</code><span>Vídeo sem legenda, transcrição, audiodescrição ou controle</span></li>
+      <li><code>eMAG 6.1–6.4</code><span>Formulário sem rótulos, com tempo imposto e erro genérico</span></li>
+    </ol>
+  </div>
+  <div class="acoes"><button type="button" class="btn" data-ir="8">Agora conserte</button></div>
+</section>
+
+<!-- ══════════════ 8. MODO CONSTRUTOR ══════════════ -->
+<section id="cena-8" hidden aria-labelledby="t8">
+  <p class="olho">Modo construtor</p>
+  <h2 id="t8">Você agora é quem desenvolve</h2>
+  <p class="guia">Mesma tela, mesmos problemas. Aplique as correções e veja a conformidade subir.</p>
+
+  <div class="medidor" id="medidor" role="progressbar" aria-labelledby="rotuloMedidor"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 por cento">
+    <div class="medidor__barra" id="barra"></div>
+    <span class="medidor__valor" id="valorMedidor">Conformidade eMAG: 0%</span>
+  </div>
+  <p id="rotuloMedidor" class="oculto-visual">Conformidade com as recomendações do eMAG aplicadas nesta tela</p>
+
+  <div class="oficina">
+    <div>
+      <h3>Correções disponíveis</h3>
+      <ul class="correcoes" id="listaCorrecoes"></ul>
+    </div>
+    <div>
+      <h3>Prévia da tela</h3>
+      <div class="previa" id="previa">
+        <p class="p-titulo">Agende sua consulta</p>
+        <div class="p-img">imagem sem descrição</div>
+        <p class="p-aviso">Compareça com 30 minutos de antecedência.</p>
+        <p><a href="#cena-8" class="p-link" id="previaLink">clique aqui</a> para ver as unidades</p>
+        <span class="p-rotulo">Nome completo</span>
+        <div class="p-campo"></div>
+        <div class="p-foco">Botão Avançar (com foco do teclado)</div>
+        <div class="p-legenda">[legenda] Traga um documento com foto.</div>
+        <p class="p-tempo" id="previaTempo">Sessão expira em 00:15 — sem opção de prorrogar</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight" id="insight-8" hidden tabindex="-1">
+    <p class="olho">Conformidade atingida</p>
+    <h3>Oito correções. Nenhuma delas é cara.</h3>
+    <p>Nenhuma exigiu refazer o sistema. Todas custariam pouco se tivessem sido feitas no início — e custam caro agora, como remendo.</p>
+    <p class="dado">É exatamente esse o argumento de Garcia, Fortes e Rodrigues: em vez de deixar a acessibilidade para a etapa final de testes, levá-la para dentro do desenvolvimento, com testes locais automatizados na base da pirâmide de testes, integrados ao CI/CD.</p>
+    <p>Os autores propõem o <strong>acTDD</strong>, transformando cada recomendação de acessibilidade em requisito testável, e publicaram o <strong>AATK</strong>, um kit aberto de testes locais para Android.</p>
+    <p class="fonte">Garcia, Fortes e Rodrigues, “Transferindo responsabilidades” (IHC 2025).</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="9">Auditar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 9. AUDITORIA ══════════════ -->
+<section id="cena-9" hidden aria-labelledby="t9">
+  <p class="olho">Sala de auditoria</p>
+  <h2 id="t9">O validador automático diz que está tudo bem</h2>
+
+  <div class="relatorio">
+    <p style="margin:0 0 .3rem;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem;color:var(--tinta-70)">Relatório automatizado</p>
+    <p class="nota">8,0<span style="font-size:1rem;color:var(--tinta-70)"> / 10</span></p>
+    <p style="margin:.6rem 0 0">4 erros críticos · 12 avisos · página analisada: /agendamento</p>
+    <p style="margin:.3rem 0 0;color:var(--tinta-70)">Atributo alt: presente em 100% das imagens · Contraste: aprovado · Rótulos: aprovado</p>
+  </div>
+
+  <p style="margin-top:1.4rem"><strong>Este serviço está acessível?</strong></p>
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio" data-auditoria>Sim, passou na validação</button>
+    <button type="button" class="btn btn--vazio" data-auditoria>Não dá para saber só com isso</button>
+  </div>
+
+  <div class="insight" id="insight-9" hidden tabindex="-1">
+    <p class="olho">O que o número esconde</p>
+    <h3>Validador automático não determina se um sítio está acessível</h3>
+    <p>A frase acima não é opinião: é o que o próprio eMAG afirma no capítulo 2.3. A máquina verifica se o atributo <code>alt</code> existe. Só uma pessoa verifica se ele <em>descreve</em> a imagem. Foi por isso que “Fernanda Torres” passou.</p>
+
+    <ol class="passos-emag">
+      <li>Validar o código HTML e as folhas de estilo</li>
+      <li>Verificar o fluxo de leitura da página sem CSS, imagens e scripts</li>
+      <li>Realizar a validação automática (ASES, AccessMonitor, WAVE)</li>
+      <li data-ignorado>Realizar a <strong>validação manual</strong> com checklist humano e leitor de tela</li>
+      <li data-ignorado>Realizar <strong>teste com usuários reais</strong> — pessoas com deficiência</li>
+    </ol>
+    <p style="margin-top:1rem">Os dois últimos passos são os que quase ninguém executa.</p>
+
+    <p class="dado" style="margin-top:1.2rem">Diagnóstico dos <strong>80 serviços públicos digitais prioritários</strong> da Estratégia de Governo Digital, obtido por meio da Lei de Acesso à Informação:</p>
+    <table class="tabela-principios">
+      <caption>Resultados da avaliação automatizada e das respostas dos órgãos</caption>
+      <thead><tr><th scope="col">Indicador</th><th scope="col">Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>Nota média no AccessMonitor</td><td>7,8 de 10</td></tr>
+        <tr><td>Serviços com nota 10</td><td>Nenhum</td></tr>
+        <tr><td>Média de erros críticos por serviço</td><td>4,8</td></tr>
+        <tr><td>Órgãos que terceirizam a responsabilidade pela acessibilidade</td><td>Vários, incluindo repasse a companhias aéreas e a outros ministérios</td></tr>
+        <tr><td>Órgãos com treinamento específico em acessibilidade</td><td>Minoria, e quase sempre voltado só a desenvolvedores</td></tr>
+        <tr><td>Órgãos que testam com pessoas com deficiência</td><td>Raríssimos</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:1.4rem">E de quem é a responsabilidade?</h3>
+    <p>Quando Garcia, Fortes e Rodrigues perguntaram isso a profissionais da indústria, cada perfil apontou para outro: desenvolvedores disseram que cabe ao designer de UI/UX, e um tech leader respondeu que um bom Design System já resolveria. Outro entrevistado relatou que, em todas as empresas onde trabalhou, a acessibilidade foi tratada apenas como estratégia comercial.</p>
+    <p class="dado">Ninguém assume. E é por isso que a barreira continua lá.</p>
+    <p class="fonte">eMAG 3.1, capítulo 2.3. Nunes, Pacheco, Souza e Monteiro (IHC 2025). Garcia, Fortes e Rodrigues (IHC 2025).</p>
+    <div class="acoes"><button type="button" class="btn" data-ir="10">Encerrar</button></div>
+  </div>
+</section>
+
+<!-- ══════════════ 10. FERRAMENTAS ══════════════ -->
+<section id="cena-10" hidden aria-labelledby="t10">
+  <p class="olho">Instrumentos</p>
+  <h2 id="t10">Com o que se audita e com o que se acessa</h2>
+  <p class="guia">Duas famílias diferentes que costumam ser confundidas: ferramentas que <strong>avaliam</strong> a página e recursos que <strong>permitem</strong> o acesso. Nenhuma das duas substitui a outra.</p>
+
+  <h3 style="margin-top:1.8rem">Ferramentas de avaliação</h3>
+  <table class="tabela-principios">
+    <caption>Usadas para verificar conformidade — todas com limites</caption>
+    <thead><tr><th scope="col">Ferramenta</th><th scope="col">Origem</th><th scope="col">O que faz</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ASES</th><td>Governo Federal</td><td>Avaliador e Simulador de Acessibilidade em Sítios, alinhado ao eMAG. É a referência oficial brasileira.</td></tr>
+      <tr><th scope="row">AccessMonitor</th><td>Governo de Portugal</td><td>Nota de 0 a 10 e lista de erros críticos. Foi a ferramenta mais citada pelos órgãos federais brasileiros.</td></tr>
+      <tr><th scope="row">WAVE</th><td>WebAIM</td><td>Marca os erros diretamente sobre a página no navegador. Tende a ser o mais rigoroso dos três.</td></tr>
+      <tr><th scope="row">Lighthouse</th><td>Google / Chrome</td><td>Auditoria embutida no DevTools, com pontuação de acessibilidade junto de desempenho e SEO.</td></tr>
+      <tr><th scope="row">axe DevTools</th><td>Deque</td><td>Extensão de navegador com baixa taxa de falso positivo, muito usada por equipes de desenvolvimento.</td></tr>
+      <tr><th scope="row">Colour Contrast Analyser</th><td>TPGi</td><td>Mede a razão de contraste entre duas cores e informa se passa em AA ou AAA.</td></tr>
+      <tr><th scope="row">Validador do W3C</th><td>W3C</td><td>Confere HTML e CSS. É o primeiro passo do eMAG: sem código válido, o resto é imprevisível.</td></tr>
+      <tr><th scope="row">Accessibility Scanner · ATF</th><td>Google / Android</td><td>Verifica rótulo, contraste e área de toque em aplicativos móveis. Base das demais ferramentas Android.</td></tr>
+      <tr><th scope="row">AATK</th><td>ICMC/USP</td><td>Kit aberto de testes locais automatizados de acessibilidade para Android, executável em segundos na JVM.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:.9rem"><strong>Limite comum a todas:</strong> elas verificam se o atributo existe, não se ele faz sentido. Nenhuma detecta um <code>alt</code> que diz apenas “Fernanda Torres”.</p>
+
+  <h3 style="margin-top:2rem">Recursos de acessibilidade para o usuário</h3>
+  <table class="tabela-principios">
+    <caption>Tecnologias assistivas e alternativas de conteúdo</caption>
+    <thead><tr><th scope="col">Recurso</th><th scope="col">Para quem</th><th scope="col">Observação</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Leitores de tela</th><td>Cegueira, baixa visão</td><td>NVDA e DOSVOX no Windows, VoiceOver no macOS e iOS, TalkBack no Android, Orca no Linux, JAWS (pago).</td></tr>
+      <tr><th scope="row">Audiodescrição</th><td>Deficiência visual</td><td>Narra o que é mostrado e não é falado, nas pausas entre os diálogos. Exigida pelo eMAG 5.3.</td></tr>
+      <tr><th scope="row">Legenda</th><td>Surdez, deficiência auditiva</td><td>Transcreve a fala sincronizada com o vídeo. Não substitui a transcrição nem a Libras.</td></tr>
+      <tr><th scope="row">Transcrição descritiva</th><td>Surdez, sem áudio, leitura rápida</td><td>Texto completo do conteúdo sonoro, disponível fora do player. eMAG 5.2.</td></tr>
+      <tr><th scope="row">Libras · VLibras</th><td>Surdez, Libras como primeira língua</td><td>Suíte livre do Governo Federal que traduz texto, áudio e vídeo para Libras. Recurso mais adotado nos serviços federais.</td></tr>
+      <tr><th scope="row">Ampliadores de tela</th><td>Baixa visão</td><td>Dependem de layout que suporte zoom de 200% sem quebra, conforme eMAG 4.3.</td></tr>
+      <tr><th scope="row">Teclado, acionadores e controle por voz</th><td>Deficiência motora</td><td>Só funcionam se todas as funções estiverem disponíveis via teclado, conforme eMAG 2.1.</td></tr>
+      <tr><th scope="row">Linha braille</th><td>Surdocegueira, cegueira</td><td>No Android, o BrailleBack opera em conjunto com o TalkBack.</td></tr>
+      <tr><th scope="row">Barra de acessibilidade</th><td>Todos</td><td>Atalhos padronizados no capítulo 4 do eMAG: ir para o conteúdo [1], menu [2], busca [3] e alto contraste.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight" hidden id="insight-10" tabindex="-1">
+    <p class="olho">Sobre este recurso didático</p>
+    <h3>O que foi usado para auditar esta apresentação</h3>
+    <p>Validador HTML do W3C, Lighthouse do Chrome DevTools, WAVE, Colour Contrast Analyser para as cores da paleta e navegação manual completa por teclado. A narração da Etapa 3 usa a síntese de voz nativa do navegador.</p>
+    <p class="dado">O que <strong>não</strong> foi feito: teste com usuários reais. É a etapa que o eMAG considera essencial e que este trabalho, por limitação de prazo e alcance, não cumpriu — e é honesto dizer isso em vez de exibir um selo.</p>
+  </div>
+
+  <div class="acoes">
+    <button type="button" class="btn btn--vazio" data-revelar="10">O que usamos aqui</button>
+    <button type="button" class="btn" data-ir="11">Encerrar</button>
+  </div>
+</section>
+
+<!-- ══════════════ 11. FINAL ══════════════ -->
+<section id="cena-11" hidden aria-labelledby="t11">
+  <p class="olho">Encerramento</p>
+  <h2 id="t11" class="oculto-visual">Considerações finais</h2>
+  <p class="manifesto">Você sentiu a barreira por quarenta segundos. Isso não é a experiência de ninguém.</p>
+  <p class="guia">Quem usa a web sem enxergar tem prática, estratégia e tecnologia assistiva que você não tem. Este recurso não simula ter uma deficiência — e não pretende gerar pena.</p>
+  <p class="guia"><strong>Ele mostra como a interface decide quem entra.</strong></p>
+  <p class="manifesto" style="margin-top:2rem;color:var(--sinal)">Nada sobre nós sem nós.</p>
+
+  <table class="tabela-principios">
+    <caption>WCAG 2.2 — os quatro princípios fundamentais</caption>
+    <thead><tr><th scope="col">Princípio</th><th scope="col">Significado</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Perceptível</th><td>As informações devem estar disponíveis para os sentidos: visão, audição, tato.</td></tr>
+      <tr><th scope="row">Operável</th><td>A interface deve ser utilizável via teclado, mouse ou outras tecnologias assistivas.</td></tr>
+      <tr><th scope="row">Compreensível</th><td>As informações e operações devem ser fáceis de entender.</td></tr>
+      <tr><th scope="row">Robusto</th><td>O conteúdo deve ser compatível com diferentes navegadores, dispositivos e tecnologias assistivas.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:.9rem">São 13 diretrizes e 87 critérios de sucesso, em três níveis de conformidade: <strong>A</strong> (mínimo), <strong>AA</strong> (recomendado) e <strong>AAA</strong> (mais elevado). O eMAG é a especialização brasileira da WCAG e <strong>abandonou os níveis</strong>: em páginas de governo, todas as recomendações aplicáveis devem ser cumpridas, sem exceção.</p>
+
+  <div class="cartao-qr" id="cartaoQr">
+    <div id="qrAlvo"></div>
+    <div>
+      <h3>Jogue no seu celular</h3>
+      <p style="font-size:.9rem;margin-bottom:.4rem">Aponte a câmera para o código ou digite o endereço:</p>
+      <p class="endereco" id="qrEndereco"></p>
+      <p style="font-size:.78rem;color:var(--tinta-70);margin:0">O código é gerado nesta página, sem serviço externo, a partir do endereço em que ela está publicada.</p>
+    </div>
+  </div>
+
+  <div class="creditos">
+    <h3>Referências</h3>
+    <ul>
+      <li>BRASIL. <strong>eMAG — Modelo de Acessibilidade em Governo Eletrônico</strong>, versão 3.1, abr. 2014. emag.governoeletronico.gov.br</li>
+      <li>W3C. <strong>Web Content Accessibility Guidelines (WCAG) 2.2</strong>, 2023. w3.org/TR/WCAG22 · Guia WCAG: guia-wcag.com</li>
+      <li>BRASIL. <strong>Lei nº 13.146/2015</strong> — Lei Brasileira de Inclusão da Pessoa com Deficiência.</li>
+      <li>BRASIL. <strong>Portaria SLTI nº 3, de 7 de maio de 2007</strong> — institucionaliza o eMAG no âmbito do SISP.</li>
+      <li>GARCIA, A. C.; FORTES, R. P. M.; RODRIGUES, K. R. H. <strong>Transferindo responsabilidades: um relato de como é possível capacitar desenvolvedores para tornar os aplicativos Android mais acessíveis.</strong> IHC 2025.</li>
+      <li>NUNES, E. H. C.; CASTRO, K. V. G.; LIMA, V. S.; MORAIS, A. J. A.; MONTEIRO, I. T. <strong>Uma imagem não vale nada sem palavras: estudo sobre o uso do texto alternativo em portais de notícias brasileiros.</strong> IHC 2025.</li>
+      <li>NUNES, E. H. C.; PACHECO, S. T.; SOUZA, M. C.; MONTEIRO, I. T. <strong>Diagnóstico da acessibilidade digital em serviços públicos prioritários usando a Lei de Acesso à Informação.</strong> IHC 2025.</li>
+      <li>NARDI, C. C. S. <strong>Diretrizes para produção de alternativas ao conteúdo visual em mídias sociais online sob a perspectiva de pessoas com deficiência visual.</strong> Tese, UNIRIO, 2021.</li>
+      <li>GOUVEIA, Y. et al. <strong>Nothing about us without us.</strong> IHC 2024.</li>
+      <li>ABNT NBR 17060:2022 e ABNT NBR 17225:2025 — Acessibilidade em aplicações móveis e web.</li>
+    </ul>
+    <h3 style="margin-top:1.4rem">Atalhos de acessibilidade desta página</h3>
+    <p style="margin-bottom:.4rem">Seguindo o capítulo 4 do eMAG, que padroniza as teclas de atalho da barra de acessibilidade. No Windows, combine com <kbd>Alt</kbd> (Chrome e Edge) ou <kbd>Alt&nbsp;+&nbsp;Shift</kbd> (Firefox); no macOS, <kbd>Control&nbsp;+&nbsp;Option</kbd>.</p>
+    <ul>
+      <li><strong>[1]</strong> Ir para o conteúdo</li>
+      <li><strong>[2]</strong> Ir para a barra de acessibilidade</li>
+      <li><strong>[4]</strong> Ir para os controles de navegação</li>
+      <li>O atalho <strong>[3]</strong>, reservado pelo eMAG para a busca, não foi atribuído: esta página não tem campo de busca, e criar um atalho que não leva a lugar nenhum seria pior que não ter atalho.</li>
+    </ul>
+
+    <p style="margin-top:1rem">Recurso visual produzido para a disciplina de Interface Homem-Máquina — Sistemas de Informação.</p>
+  </div>
+  <div class="acoes"><button type="button" class="btn btn--vazio" data-ir="0">Voltar ao início</button></div>
+</section>
+
+</main>
+
+<!-- armadilha de teclado (fase 2) -->
+<div class="armadilha" id="armadilha" hidden role="dialog" aria-modal="true" aria-labelledby="tArmadilha">
+  <div class="armadilha__caixa">
+    <h3 id="tArmadilha">Mapa das unidades</h3>
+    <p style="font-size:.9rem">Carregando mapa interativo…</p>
+    <button type="button" class="btn btn--pequeno" id="btnFecharArmadilha">Fechar mapa</button>
+    <p class="dica" id="dicaArmadilha" hidden>Dica: pressione Esc para sair.</p>
+  </div>
+</div>
+
+<div class="ajuda" id="ajuda" hidden>
+  <strong>Controles do apresentador</strong>
+  <ul>
+    <li><kbd>→</kbd> avança a cena · <kbd>←</kbd> volta</li>
+    <li><kbd>R</kbd> revela o card de insight da cena atual</li>
+    <li><kbd>?</kbd> mostra e esconde esta ajuda</li>
+    <li><kbd>Esc</kbd> fecha janelas da simulação</li>
+  </ul>
+</div>
+
+<div class="rodape-apres" id="controles" tabindex="-1" role="group" aria-label="Controles de navegação entre as cenas">
+  <span class="titulo-cena" id="tituloCena">Portal do Cidadão</span>
+  <button type="button" class="btn btn--vazio btn--pequeno" id="btnVoltar">← Voltar</button>
+  <button type="button" class="btn btn--pequeno" id="btnAvancar">Avançar →</button>
+  <button type="button" class="btn btn--vazio btn--pequeno" id="btnAjuda" aria-expanded="false">?</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var CENAS = [
+  "Portal do Cidadão","1 · Contraste","2 · Sem mouse","3 · Sem monitor",
+  "4 · Texto alternativo","5 · Sem áudio","6 · Pressa e confusão",
+  "Revelação","Modo construtor","Sala de auditoria","Ferramentas e recursos","Encerramento"
+];
+var atual = 0;
+var modoDificil = true;
+
+var elPassos = document.getElementById("passos");
+var elRotulo = document.getElementById("rotuloEtapa");
+var elTitulo = document.getElementById("tituloCena");
+var elAviso  = document.getElementById("aviso");
+
+CENAS.forEach(function(){ elPassos.appendChild(document.createElement("li")); });
+
+function anunciar(txt){ elAviso.textContent = txt; }
+
+var TITULOS = [
+  "Agende sua consulta — Portal do Cidadão",
+  "Etapa 1: confirmação de protocolo — Portal do Cidadão",
+  "Etapa 2: escolha da unidade — Portal do Cidadão",
+  "Etapa 3: escolha do serviço — Portal do Cidadão",
+  "Etapa 4: desafio do texto alternativo — Modo Difícil",
+  "Etapa 5: orientações em vídeo — Portal do Cidadão",
+  "Etapa 6: dados do requerente — Portal do Cidadão",
+  "Nada disso era bug — Modo Difícil",
+  "Modo construtor: corrija a tela — Modo Difícil",
+  "Sala de auditoria: o que o validador não vê — Modo Difícil",
+  "Ferramentas de avaliação e recursos de acesso — Modo Difícil",
+  "Nada sobre nós sem nós — Modo Difícil"
+];
+
+function irPara(i){
+  if(i < 0 || i >= CENAS.length) return;
+  pararTudo();
+  fecharArmadilha(true);
+  document.getElementById("cena-" + atual).hidden = true;
+  atual = i;
+  var secao = document.getElementById("cena-" + atual);
+  secao.hidden = false;
+  var itens = elPassos.children;
+  for(var k=0;k<itens.length;k++){
+    itens[k].removeAttribute("data-ativo");
+    itens[k].removeAttribute("data-feito");
+    if(k < atual) itens[k].setAttribute("data-feito","");
+    if(k === atual) itens[k].setAttribute("data-ativo","");
+  }
+  elRotulo.textContent = "Etapa " + (atual+1) + " de " + CENAS.length;
+  elTitulo.textContent = CENAS[atual];
+  document.title = TITULOS[atual];           /* eMAG 3.3 / RNF07: título descritivo por cena */
+  window.scrollTo(0,0);
+  var h = secao.querySelector("h1,h2");
+  if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  anunciar("Cena: " + CENAS[atual]);
+  if(atual === 6) prepararPressa();
+  if(atual === 7) animarPlacar();
+  if(atual === 11) desenharQr();
+}
+
+function revelarInsight(n){
+  var card = document.getElementById("insight-" + n);
+  if(!card || !card.hidden) return;
+  card.hidden = false;
+  card.focus();
+  if(n === 2) document.getElementById("tabFinal").textContent = tabs;
+  anunciar("Explicação revelada.");
+}
+
+document.addEventListener("click", function(e){
+  var alvo = e.target.closest("[data-ir]");
+  if(alvo){ irPara(parseInt(alvo.getAttribute("data-ir"),10)); return; }
+  var rev = e.target.closest("[data-revelar]");
+  if(rev){ revelarInsight(parseInt(rev.getAttribute("data-revelar"),10)); }
+});
+
+document.getElementById("btnAvancar").addEventListener("click", function(){ irPara(atual+1); });
+document.getElementById("btnVoltar").addEventListener("click", function(){ irPara(atual-1); });
+
+var ajuda = document.getElementById("ajuda");
+var btnAjuda = document.getElementById("btnAjuda");
+btnAjuda.addEventListener("click", function(){
+  ajuda.hidden = !ajuda.hidden;
+  btnAjuda.setAttribute("aria-expanded", String(!ajuda.hidden));
+});
+
+document.addEventListener("keydown", function(e){
+  var digitando = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if(e.key === "Escape"){ fecharArmadilha(); return; }
+  if(digitando) return;
+  if(e.key === "ArrowRight"){ irPara(atual+1); }
+  else if(e.key === "ArrowLeft"){ irPara(atual-1); }
+  else if(e.key === "r" || e.key === "R"){ revelarInsight(atual); }
+  else if(e.key === "?"){ btnAjuda.click(); }
+});
+
+/* ————— saída de emergência: interruptor reversível ————— */
+var btnSair = document.getElementById("btnSair");
+
+function definirModoDificil(ligado){
+  modoDificil = ligado;
+  pararTudo();
+  fecharArmadilha(true);
+
+  /* etapa 1 — contraste */
+  var codigo = document.getElementById("codigoProtocolo");
+  codigo.classList.toggle("baixo-contraste", ligado);
+  if(!ligado) document.getElementById("areaContraste").classList.remove("deutera");
+
+  /* etapa 2 — mouse e foco */
+  document.getElementById("areaTeclado").classList.toggle("sem-mouse", ligado);
+
+  /* etapa 3 — tela apagada */
+  document.getElementById("areaEscura").classList.toggle("claro", !ligado);
+
+  /* etapa 6 — rótulos, pulsação, pop-up e cronômetro */
+  var rotulos = document.querySelectorAll(".form-ruim .rotulo-solto");
+  for(var i=0;i<rotulos.length;i++){
+    if(ligado) rotulos[i].removeAttribute("for");           /* eMAG 6.2 violado */
+    else rotulos[i].setAttribute("for", rotulos[i].getAttribute("data-para"));
+  }
+  document.getElementById("bannerPisca").classList.toggle("pulsa", ligado);
+  document.getElementById("popupFalso").hidden = !ligado;
+  if(atual === 6) prepararPressa();
+
+  btnSair.setAttribute("aria-pressed", String(ligado));
+  btnSair.textContent = ligado ? "Sair do Modo Difícil" : "Reativar simulação";
+  anunciar(ligado
+    ? "Modo Difícil reativado. As barreiras simuladas voltaram."
+    : "Modo Difícil desligado. Todas as barreiras simuladas foram removidas.");
+}
+btnSair.addEventListener("click", function(){ definirModoDificil(!modoDificil); });
+
+/* ————— alto contraste (eMAG cap. 4) ————— */
+var btnContraste = document.getElementById("btnContraste");
+btnContraste.addEventListener("click", function(){
+  var on = document.documentElement.getAttribute("data-contraste") !== "alto";
+  document.documentElement.setAttribute("data-contraste", on ? "alto" : "normal");
+  btnContraste.setAttribute("aria-pressed", String(on));
+  anunciar(on
+    ? "Alto contraste ligado. Note que ele já resolve sozinho a barreira da Etapa 1."
+    : "Alto contraste desligado.");
+});
+
+function pararTudo(){
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  pararCronometro();
+}
+
+/* ══════════ FASE 1 · CONTRASTE ══════════ */
+var areaContraste = document.getElementById("areaContraste");
+var btnDalt = document.getElementById("btnDaltonismo");
+btnDalt.addEventListener("click", function(){
+  var on = areaContraste.classList.toggle("deutera");
+  btnDalt.setAttribute("aria-pressed", String(on));
+  btnDalt.textContent = on ? "Ver com visão típica" : "Simular deuteranopia";
+  anunciar(on ? "Filtro de deuteranopia aplicado." : "Filtro removido.");
+});
+document.getElementById("btnProtocolo").addEventListener("click", function(){
+  var v = document.getElementById("protocolo").value.trim().toUpperCase();
+  var erro = document.getElementById("erroProtocolo");
+  if(v === "7K3M9"){ erro.hidden = true; revelarInsight(1); }
+  else { erro.hidden = false; anunciar("Código não confere."); }
+});
+
+/* ══════════ FASE 2 · SEM MOUSE ══════════ */
+var tabs = 0;
+var menu = document.getElementById("menuLongo");
+var itensMenu = ["Início","Serviços","Agendamentos","Benefícios","Documentos","Perguntas frequentes",
+  "Ouvidoria","Transparência","Legislação","Unidades","Contato","Mapa do site"];
+itensMenu.forEach(function(nome, i){
+  var li = document.createElement("li");
+  var a = document.createElement("a");
+  a.href = "#cena-2"; a.textContent = nome; a.setAttribute("tabindex", String((i % 7) + 1));
+  li.appendChild(a); menu.appendChild(li);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Tab" && atual === 2 && modoDificil){
+    tabs++;
+    document.getElementById("contaTab").textContent = tabs;
+  }
+});
+document.getElementById("btnAvancarTeclado").addEventListener("click", function(){
+  document.getElementById("tabFinal").textContent = tabs;
+  revelarInsight(2);
+});
+var armadilha = document.getElementById("armadilha");
+var timerDica = null;
+document.getElementById("btnAbrirModal").addEventListener("click", function(){
+  armadilha.hidden = false;
+  document.getElementById("btnFecharArmadilha").focus();
+  if(modoDificil){
+    timerDica = setTimeout(function(){ document.getElementById("dicaArmadilha").hidden = false; }, 7000);
+  }
+});
+function fecharArmadilha(silencioso){
+  if(!armadilha || armadilha.hidden) return;
+  armadilha.hidden = true;
+  clearTimeout(timerDica);
+  document.getElementById("dicaArmadilha").hidden = true;
+  if(!silencioso) document.getElementById("btnAbrirModal").focus();
+}
+document.getElementById("btnFecharArmadilha").addEventListener("click", function(){
+  if(modoDificil){ anunciar("O mapa não fechou."); return; }
+  fecharArmadilha();
+});
+/* O foco fica contido no modal — isso é o comportamento correto. O que o eMAG 1.9
+   proíbe é a ausência de saída: com o Modo Difícil ligado, o botão "Fechar" mente e
+   só o Esc resolve; desligado, o botão fecha de verdade. */
+armadilha.addEventListener("keydown", function(e){
+  if(e.key === "Tab"){ e.preventDefault(); document.getElementById("btnFecharArmadilha").focus(); }
+});
+
+/* ══════════ FASE 3 · LEITOR DE TELA ══════════ */
+var ROTEIRO_RUIM = [
+  "Portal. Documento sem título.",
+  "Imagem.","Imagem.",
+  "Link. Clique aqui.",
+  "Link. Saiba mais.",
+  "Link. Clique aqui.",
+  "Botão."
+];
+var ROTEIRO_BOM = [
+  "Agendamento de consulta. Portal do Cidadão. Título de nível um.",
+  "Imagem. Mapa das três unidades de atendimento da região.",
+  "Link um de três. Agendar consulta clínica.",
+  "Link dois de três. Consultar agendamento existente.",
+  "Link três de três. Cancelar agendamento.",
+  "Botão. Avançar para a próxima etapa."
+];
+var narracaoEl = document.getElementById("narracao");
+function narrar(linhas){
+  if(!("speechSynthesis" in window)){
+    narracaoEl.textContent = linhas.join("\n");
+    anunciar("Síntese de voz indisponível neste navegador. A transcrição foi exibida.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  narracaoEl.textContent = "";
+  linhas.forEach(function(linha, i){
+    var f = new SpeechSynthesisUtterance(linha);
+    f.lang = "pt-BR"; f.rate = 1.08; f.pitch = 0.9;
+    f.onstart = function(){ narracaoEl.textContent += (i ? "\n" : "") + linha; };
+    window.speechSynthesis.speak(f);
+  });
+}
+document.getElementById("btnNarrar").addEventListener("click", function(){ narrar(ROTEIRO_RUIM); });
+document.getElementById("btnPararNarracao").addEventListener("click", function(){
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  anunciar("Narração interrompida.");
+});
+document.getElementById("btnSemantica").addEventListener("click", function(){
+  var area = document.getElementById("areaEscura");
+  area.classList.add("claro");
+  var rotulos = ["Agendar consulta clínica","Consultar agendamento existente","Cancelar agendamento"];
+  var bts = area.querySelectorAll("button");
+  for(var i=0;i<bts.length;i++) bts[i].textContent = rotulos[i];
+  narrar(ROTEIRO_BOM);
+  anunciar("Semântica ativada. Mesma página, agora com nomes acessíveis.");
+});
+document.querySelectorAll("#areaEscura button").forEach(function(b){
+  b.addEventListener("click", function(){ if(modoDificil) revelarInsight(3); });
+});
+
+/* ══════════ FASE 4 · TEXTO ALTERNATIVO ══════════ */
+var CRITERIOS = [
+  { q:"Q1", rotulo:"Quem ou o que aparece", nivel:"principal", termos:["pessoa","pessoas","banhista","gente","multidão","multidao","criança","crianca","homem","mulher","dezenas","centenas","figura","gaivota"] },
+  { q:"Q2", rotulo:"Onde a cena acontece", nivel:"principal", termos:["praia","areia","litoral","mar","orla","costa","beira","cidade"] },
+  { q:"Q4", rotulo:"Como os sujeitos se portam", nivel:"principal", termos:["sentad","em pé","em pe","deitad","caminhand","espalhad","aglomerad","lotad","cheia","cheio","perto","junt"] },
+  { q:"Q5", rotulo:"O que estão fazendo", nivel:"principal", termos:["tomando","aproveitand","banho","banhand","nadand","brincand","lazer","descansand","passeand","sombra"] },
+  { q:"Q6", rotulo:"Quando ou em que contexto", nivel:"principal", termos:["sol","ensolarad","dia","verão","verao","manhã","manha","tarde","calor","céu","ceu","nuvem","nuvens"] },
+  { q:"Q7", rotulo:"Características físicas e cores", nivel:"detalhado", termos:["colorid","azul","verde","guarda-sol","guarda-sóis","guarda-sois","sombreiro","amarel","vermelh","laranj","esverdead","claro","escuro"] },
+  { q:"Q8", rotulo:"Plano de fundo", nivel:"detalhado", termos:["fundo","ao fundo","prédio","predio","morro","montanha","horizonte","edifício","edificio","nuvem","nuvens"] }
+];
+var REFERENCIA_ALT = "Ilustração de uma praia cheia em um dia de sol. Dezenas de pessoas ocupam a faixa de areia, muitas sentadas sob guarda-sóis coloridos, e algumas estão dentro do mar, de tom esverdeado. Ao fundo, à direita, veem-se prédios e dois morros cobertos de vegetação, um deles parcialmente encoberto por nuvens.";
+
+/* desenha a cena da praia */
+(function(){
+  var g = document.getElementById("praiaCena");
+  if(!g) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var cores = ["#D95F45","#E8B21A","#3E7CB1","#4E9E6A","#C4527F","#E07A3E"];
+  function no(t, attrs){
+    var e = document.createElementNS(NS, t);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    g.appendChild(e); return e;
+  }
+  /* banhistas dentro do mar */
+  for(var m=0;m<9;m++){
+    no("circle",{cx:40+m*62+(m%3)*11, cy:126+(m%3)*7, r:3.4, fill:"#2B3A44"});
+  }
+  /* guarda-sóis e pessoas na areia */
+  var linhas = [[168,26],[192,24],[214,22]];
+  for(var L=0;L<linhas.length;L++){
+    var y = linhas[L][0], passo = linhas[L][1];
+    for(var x=16; x<606; x+=passo){
+      var jitter = ((x+L*7)%5)-2;
+      var py = y + jitter;
+      if((x+L)%3===0){
+        var c = cores[(x+L)%cores.length];
+        no("path",{d:"M"+(x-11)+" "+(py-13)+" a11 11 0 0 1 22 0 z", fill:c});
+        no("rect",{x:x-0.7, y:py-13, width:1.4, height:9, fill:"#8A7A5C"});
+      }
+      no("circle",{cx:x, cy:py, r:2.9, fill:"#31424E"});
+      no("rect",{x:x-2.1, y:py+2.4, width:4.2, height:6.4, rx:1.6, fill:"#3E5361"});
+    }
+  }
+  /* duas gaivotas */
+  no("path",{d:"M120 52 q7 -6 14 0 q7 -6 14 0", stroke:"#4A5560", "stroke-width":"1.8", fill:"none"});
+  no("path",{d:"M180 40 q5 -4 10 0 q5 -4 10 0", stroke:"#4A5560", "stroke-width":"1.5", fill:"none"});
+})();
+
+document.getElementById("btnAvaliarAlt").addEventListener("click", function(){
+  var txt = document.getElementById("altText").value.toLowerCase();
+  var caixa = document.getElementById("resultadoAlt");
+  if(txt.trim().length < 4){ anunciar("Escreva uma descrição antes de avaliar."); return; }
+  var atendidos = [], faltantes = [];
+  CRITERIOS.forEach(function(c){
+    var ok = c.termos.some(function(t){ return txt.indexOf(t) !== -1; });
+    (ok ? atendidos : faltantes).push(c);
+  });
+  var principais = atendidos.filter(function(c){ return c.nivel === "principal"; }).length;
+  var html = "<h3>Sua descrição atendeu " + atendidos.length + " de 7 critérios avaliados</h3>";
+  html += "<p style='font-size:.92rem'>Nível Principal: <strong>" + principais + " de 5</strong>. É o mínimo que uma descrição precisa responder segundo o modelo de Nardi (2021). A pergunta sobre sujeito conhecido (Q3) não se aplica a esta imagem.</p>";
+  if(atendidos.length) html += "<p>" + atendidos.map(function(c){ return "<span class='chip chip--ok'>" + c.q + " " + c.rotulo + "</span>"; }).join(" ") + "</p>";
+  if(faltantes.length) html += "<p><strong style='font-size:.85rem'>Ficou de fora:</strong><br>" + faltantes.map(function(c){ return "<span class='chip'>" + c.q + " " + c.rotulo + "</span>"; }).join(" ") + "</p>";
+  html += "<h3 style='margin-top:1.2rem'>Uma descrição de referência</h3>";
+  html += "<p style='font-family:var(--serif);font-size:1.05rem'>" + REFERENCIA_ALT + "</p>";
+  html += "<p style='font-size:.85rem;color:var(--tinta-70);font-style:italic'>Referência, não gabarito. A avaliação acima é por palavras-chave e serve como provocação didática — descrever é subjetivo, e o próprio eMAG 3.6 lembra que a descrição depende do contexto em que a imagem aparece.</p>";
+  caixa.innerHTML = html;
+  caixa.hidden = false;
+  var foto = document.getElementById("fotoCena");
+  if(foto) foto.setAttribute("aria-label", REFERENCIA_ALT);
+  anunciar("Avaliação concluída: " + atendidos.length + " de 7 critérios.");
+  revelarInsight(4);
+});
+
+/* ══════════ FASE 5 · SEM ÁUDIO ══════════ */
+var LEGENDAS = [
+  "Bem-vindo ao agendamento de consultas.",
+  "No dia do atendimento, chegue com 30 minutos de antecedência.",
+  "Traga um documento oficial com foto.",
+  "Em caso de dúvida, procure a ouvidoria da unidade."
+];
+var palco = document.getElementById("palcoVideo");
+var faixa = document.getElementById("faixaLegenda");
+var timersVideo = [];
+document.getElementById("btnTocarVideo").addEventListener("click", function(){
+  timersVideo.forEach(clearTimeout); timersVideo = [];
+  palco.classList.add("tocando");
+  var comLegenda = document.getElementById("btnLegenda").getAttribute("aria-pressed") === "true";
+  faixa.hidden = !comLegenda;
+  LEGENDAS.forEach(function(l, i){
+    timersVideo.push(setTimeout(function(){ if(comLegenda) faixa.textContent = l; }, i * 1600));
+  });
+  timersVideo.push(setTimeout(function(){
+    palco.classList.remove("tocando");
+    if(comLegenda) faixa.textContent = "";
+  }, LEGENDAS.length * 1600));
+  anunciar(comLegenda ? "Vídeo reproduzido com legenda." : "Vídeo reproduzido sem áudio audível e sem legenda.");
+});
+document.querySelectorAll("[data-resposta-video]").forEach(function(b){
+  b.addEventListener("click", function(){
+    revelarInsight(5);
+    var bl = document.getElementById("btnLegenda");
+    bl.hidden = false;
+    document.getElementById("avisoMudo").textContent = "Legenda disponível — reproduza novamente.";
+  });
+});
+document.getElementById("btnLegenda").addEventListener("click", function(){
+  var on = this.getAttribute("aria-pressed") !== "true";
+  this.setAttribute("aria-pressed", String(on));
+  this.textContent = on ? "Desativar legenda" : "Ativar legenda";
+});
+
+/* ══════════ FASE 6 · PRESSA ══════════ */
+
+/* RNF08 — nada com movimento começa sem aviso prévio. */
+var elGatilho   = document.getElementById("gatilho");
+var elAreaPressa = document.getElementById("areaPressa");
+
+function prepararPressa(){
+  pararCronometro();
+  document.getElementById("erroForm").hidden = true;
+  if(!modoDificil){
+    /* sem simulação não há gatilho a avisar: mostra o formulário já corrigido */
+    elGatilho.hidden = true;
+    elAreaPressa.hidden = false;
+    document.getElementById("cronometro").textContent = "sem limite";
+    return;
+  }
+  elGatilho.hidden = false;
+  elAreaPressa.hidden = true;
+  document.getElementById("popupFalso").hidden = false;
+  restante = 15;
+  pintarCrono();
+}
+document.getElementById("btnAceitarGatilho").addEventListener("click", function(){
+  elGatilho.hidden = true;
+  elAreaPressa.hidden = false;
+  iniciarCronometro();
+  var campo = document.getElementById("campoA");
+  if(campo) campo.focus();
+  anunciar("Simulação iniciada. O cronômetro está correndo.");
+});
+
+/* eMAG 6.4 — mudança de contexto automática ao alterar um campo */
+document.getElementById("campoD").addEventListener("change", function(){
+  if(!modoDificil) return;
+  var campos = elAreaPressa.querySelectorAll("input");
+  for(var i=0;i<campos.length;i++) campos[i].value = "";
+  this.selectedIndex = 0;
+  var erro = document.getElementById("erroForm");
+  erro.hidden = false;
+  erro.textContent = "A página foi recarregada para atualizar as opções. Preencha novamente.";
+  anunciar("A página recarregou sozinha e os campos foram apagados.");
+});
+
+var restante = 15, tickCrono = null;
+function iniciarCronometro(){
+  if(!modoDificil) return;
+  pararCronometro();
+  restante = 15;
+  pintarCrono();
+  tickCrono = setInterval(function(){
+    restante--;
+    pintarCrono();
+    if(restante <= 0){
+      pararCronometro();
+      document.getElementById("erroForm").hidden = false;
+      document.getElementById("erroForm").textContent = "Sessão expirada. Erro 0x8007. Reinicie o preenchimento.";
+      revelarInsight(6);
+    }
+  }, 1000);
+}
+function pintarCrono(){
+  var m = Math.max(0, restante);
+  document.getElementById("cronometro").textContent = "00:" + (m < 10 ? "0" : "") + m;
+}
+function pararCronometro(){ if(tickCrono){ clearInterval(tickCrono); tickCrono = null; } }
+var timerPopup = null;
+document.getElementById("btnFecharPopup").addEventListener("click", function(){
+  var popup = document.getElementById("popupFalso");
+  popup.hidden = true;
+  if(!modoDificil) return;
+  clearTimeout(timerPopup);
+  timerPopup = setTimeout(function(){          /* eMAG 1.9: janela não solicitada, insistente */
+    if(!modoDificil || atual !== 6) return;
+    popup.hidden = false;
+    anunciar("A janela de avaliação reapareceu.");
+  }, 1400);
+});
+document.getElementById("btnEnviarRuim").addEventListener("click", function(){
+  document.getElementById("erroForm").hidden = false;
+  setTimeout(function(){ revelarInsight(6); }, 900);
+});
+
+/* ══════════ REVELAÇÃO ══════════ */
+function animarPlacar(){
+  var itens = document.querySelectorAll("#placar li");
+  itens.forEach(function(li, i){
+    li.classList.remove("visivel");
+    setTimeout(function(){ li.classList.add("visivel"); }, 500 + i * 380);
+  });
+}
+
+/* ══════════ MODO CONSTRUTOR ══════════ */
+var CORRECOES = [
+  { id:"ok-contraste", txt:"Ajustar o contraste do título para 4,5:1", emag:"eMAG 4.1" },
+  { id:"ok-cor",       txt:"Rotular o aviso em texto, não só pela cor", emag:"eMAG 4.2" },
+  { id:"ok-alt",       txt:"Descrever a imagem no atributo alt",        emag:"eMAG 3.6" },
+  { id:"ok-link",      txt:"Reescrever o link “clique aqui”",           emag:"eMAG 3.5" },
+  { id:"ok-label",     txt:"Associar o rótulo ao campo com for e id",   emag:"eMAG 6.2" },
+  { id:"ok-foco",      txt:"Restaurar o contorno de foco de 2px",       emag:"eMAG 4.4" },
+  { id:"ok-legenda",   txt:"Adicionar legenda ao vídeo",                emag:"eMAG 5.1" },
+  { id:"ok-tempo",     txt:"Permitir prorrogar o limite de tempo",      emag:"eMAG 2.5" }
+];
+var lista = document.getElementById("listaCorrecoes");
+var previa = document.getElementById("previa");
+var aplicadas = 0;
+CORRECOES.forEach(function(c){
+  var li = document.createElement("li");
+  var b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-pressed","false");
+  b.innerHTML = "<span>" + c.txt + "</span><code>" + c.emag + "</code>";
+  b.addEventListener("click", function(){
+    var on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(on));
+    aplicadas += on ? 1 : -1;
+    if(c.id === "ok-link"){
+      document.getElementById("previaLink").textContent = on ? "ver as unidades de atendimento" : "clique aqui";
+    } else if(c.id === "ok-tempo"){
+      document.getElementById("previaTempo").textContent = on
+        ? "Sessão expira em 00:15 — botão “prorrogar por 5 minutos” disponível"
+        : "Sessão expira em 00:15 — sem opção de prorrogar";
+      previa.classList.toggle("ok-tempo", on);
+    } else if(c.id === "ok-alt"){
+      previa.querySelector(".p-img").textContent = on ? "alt: mapa das três unidades de atendimento" : "imagem sem descrição";
+      previa.classList.toggle("ok-alt", on);
+    } else {
+      previa.classList.toggle(c.id, on);
+    }
+    atualizarMedidor();
+  });
+  li.appendChild(b);
+  lista.appendChild(li);
+});
+function atualizarMedidor(){
+  var pct = Math.round(aplicadas / CORRECOES.length * 100);
+  document.getElementById("barra").style.width = pct + "%";
+  document.getElementById("valorMedidor").textContent = "Conformidade eMAG: " + pct + "%";
+  var medidor = document.getElementById("medidor");
+  medidor.setAttribute("aria-valuenow", String(pct));
+  medidor.setAttribute("aria-valuetext", pct + " por cento, " + aplicadas + " de " + CORRECOES.length + " correções aplicadas");
+  if(pct === 100){
+    revelarInsight(8);
+    anunciar("Conformidade de 100 por cento atingida.");
+  }
+}
+
+/* ══════════ AUDITORIA ══════════ */
+document.querySelectorAll("[data-auditoria]").forEach(function(b){
+  b.addEventListener("click", function(){ revelarInsight(9); });
+});
+
+/* ══════════ QR CODE DO ENCERRAMENTO (RF09) ══════════
+   Gerador próprio, modo byte, nível de correção L, versões 1 a 10.
+   Sem biblioteca externa e sem serviço de terceiros: funciona offline. */
+function qrModules(texto){
+  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  var x = 1, i;
+  for(i=0;i<255;i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 0x100) x ^= 0x11D; }
+  for(i=255;i<512;i++) EXP[i] = EXP[i-255];
+  function mul(a,b){ return (a===0||b===0) ? 0 : EXP[LOG[a]+LOG[b]]; }
+
+  function gerarPolinomio(grau){
+    var p = [1];
+    for(var g=0;g<grau;g++){
+      var novo = [];
+      for(var z=0;z<=p.length;z++) novo.push(0);
+      for(var j=0;j<p.length;j++){
+        novo[j] ^= p[j];
+        novo[j+1] ^= mul(p[j], EXP[g]);
+      }
+      p = novo;
+    }
+    return p;
+  }
+  function corrigir(dados, nEC){
+    var gen = gerarPolinomio(nEC), res = [], k;
+    for(k=0;k<nEC;k++) res.push(0);
+    for(k=0;k<dados.length;k++){
+      var fator = dados[k] ^ res[0];
+      res.shift(); res.push(0);
+      for(var j=0;j<nEC;j++) res[j] ^= mul(gen[j+1], fator);
+    }
+    return res;
+  }
+
+  var TOTAL_DADOS = [19,34,55,80,108,136,156,194,232,274];
+  var EC_BLOCO    = [7,10,15,20,26,18,20,24,30,18];
+  var N_BLOCOS    = [1,1,1,1,1,2,2,2,2,4];
+  var ALINHA      = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var RESTO       = [0,7,7,7,7,7,0,0,0,0];
+  var FORMATO_L   = ["111011111000100","111001011110011","111110110101010","111100010011101",
+                     "110011000101111","110001100011000","110110001000001","110100101110110"];
+  var INFO_VERSAO = {7:"000111110010010100",8:"001000010110111100",
+                     9:"001001101010011001",10:"001010010011010011"};
+
+  /* UTF-8 */
+  var bytes = [];
+  for(i=0;i<texto.length;i++){
+    var c = texto.charCodeAt(i);
+    if(c < 0x80) bytes.push(c);
+    else if(c < 0x800) bytes.push(0xC0|(c>>6), 0x80|(c&63));
+    else if(c >= 0xD800 && c <= 0xDBFF && i+1 < texto.length){
+      var c2 = texto.charCodeAt(++i);
+      var cp = 0x10000 + ((c-0xD800)<<10) + (c2-0xDC00);
+      bytes.push(0xF0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63));
+    }
+    else bytes.push(0xE0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+  }
+
+  var versao = 0;
+  for(var v=1; v<=10; v++){
+    var cc = (v < 10) ? 8 : 16;
+    if(4 + cc + 8*bytes.length <= TOTAL_DADOS[v-1]*8){ versao = v; break; }
+  }
+  if(!versao) return null;
+
+  var idx = versao-1, nDados = TOTAL_DADOS[idx], nEC = EC_BLOCO[idx], nBlocos = N_BLOCOS[idx];
+  var bits = [];
+  function push(valor, n){ for(var k=n-1;k>=0;k--) bits.push((valor>>k)&1); }
+  push(4,4);
+  push(bytes.length, versao < 10 ? 8 : 16);
+  for(i=0;i<bytes.length;i++) push(bytes[i],8);
+  push(0, Math.min(4, nDados*8 - bits.length));
+  while(bits.length % 8) bits.push(0);
+  var pads = [0xEC,0x11], p = 0;
+  while(bits.length < nDados*8) push(pads[p++ % 2], 8);
+
+  var cw = [];
+  for(i=0;i<bits.length;i+=8){
+    var byte = 0;
+    for(var r=0;r<8;r++) byte = (byte<<1) | bits[i+r];
+    cw.push(byte);
+  }
+
+  var curtos = nBlocos - (nDados % nBlocos), tamCurto = Math.floor(nDados / nBlocos);
+  var blocosDados = [], blocosEC = [], pos = 0;
+  for(i=0;i<nBlocos;i++){
+    var tam = tamCurto + (i < curtos ? 0 : 1);
+    var bloco = cw.slice(pos, pos+tam); pos += tam;
+    blocosDados.push(bloco);
+    blocosEC.push(corrigir(bloco, nEC));
+  }
+  var ordenados = [], col, bl;
+  for(col=0; col<=tamCurto; col++)
+    for(bl=0; bl<nBlocos; bl++)
+      if(col < blocosDados[bl].length) ordenados.push(blocosDados[bl][col]);
+  for(col=0; col<nEC; col++)
+    for(bl=0; bl<nBlocos; bl++) ordenados.push(blocosEC[bl][col]);
+
+  var fluxo = [];
+  for(i=0;i<ordenados.length;i++) for(var g2=7;g2>=0;g2--) fluxo.push((ordenados[i]>>g2)&1);
+  for(i=0;i<RESTO[idx];i++) fluxo.push(0);
+
+  var n = versao*4 + 17, mod = [], fixo = [], y;
+  for(y=0;y<n;y++){
+    var la = [], lb = [];
+    for(var q=0;q<n;q++){ la.push(0); lb.push(false); }
+    mod.push(la); fixo.push(lb);
+  }
+  function set(yy,xx,valor){ if(yy<0||yy>=n||xx<0||xx>=n) return; mod[yy][xx] = valor?1:0; fixo[yy][xx] = true; }
+
+  function finder(y0,x0){
+    for(var dy=-1;dy<=7;dy++) for(var dx=-1;dx<=7;dx++){
+      var dentro = (dy>=0&&dy<=6&&dx>=0&&dx<=6);
+      var escuro = dentro && (dy===0||dy===6||dx===0||dx===6||(dy>=2&&dy<=4&&dx>=2&&dx<=4));
+      set(y0+dy, x0+dx, escuro);
+    }
+  }
+  finder(0,0); finder(0,n-7); finder(n-7,0);
+
+  var centros = ALINHA[idx];
+  for(i=0;i<centros.length;i++) for(var j2=0;j2<centros.length;j2++){
+    var cy = centros[i], cx = centros[j2];
+    if((cy===6&&cx===6)||(cy===6&&cx===n-7)||(cy===n-7&&cx===6)) continue;
+    for(var dy2=-2;dy2<=2;dy2++) for(var dx2=-2;dx2<=2;dx2++)
+      set(cy+dy2, cx+dx2, Math.max(Math.abs(dy2),Math.abs(dx2)) !== 1);
+  }
+  for(i=8;i<n-8;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  set(n-8,8,true);
+  for(i=0;i<9;i++){ if(!fixo[8][i]) set(8,i,false); if(!fixo[i][8]) set(i,8,false); }
+  for(i=0;i<8;i++){ if(!fixo[8][n-1-i]) set(8,n-1-i,false); if(!fixo[n-1-i][8]) set(n-1-i,8,false); }
+  if(versao >= 7) for(i=0;i<18;i++){
+    set(n-11 + (i%3), Math.floor(i/3), false);
+    set(Math.floor(i/3), n-11 + (i%3), false);
+  }
+
+  var bit = 0, subindo = true;
+  for(var colD = n-1; colD > 0; colD -= 2){
+    if(colD === 6) colD = 5;
+    for(var passo=0; passo<n; passo++){
+      var linha = subindo ? (n-1-passo) : passo;
+      for(var d=0; d<2; d++){
+        var xx = colD - d;
+        if(fixo[linha][xx]) continue;
+        mod[linha][xx] = (bit < fluxo.length) ? fluxo[bit] : 0;
+        bit++;
+      }
+    }
+    subindo = !subindo;
+  }
+
+  function mascara(m,yy,xx){
+    switch(m){
+      case 0: return (yy+xx)%2===0;
+      case 1: return yy%2===0;
+      case 2: return xx%3===0;
+      case 3: return (yy+xx)%3===0;
+      case 4: return (Math.floor(yy/2)+Math.floor(xx/3))%2===0;
+      case 5: return (yy*xx)%2 + (yy*xx)%3 === 0;
+      case 6: return ((yy*xx)%2 + (yy*xx)%3)%2===0;
+      default: return ((yy+xx)%2 + (yy*xx)%3)%2===0;
+    }
+  }
+  function penalidade(g){
+    var total = 0, escuros = 0, yy, xx, run, ant;
+    for(yy=0;yy<n;yy++){
+      run = 1; ant = g[yy][0];
+      for(xx=1;xx<n;xx++){
+        if(g[yy][xx]===ant) run++;
+        else { if(run>=5) total += 3 + (run-5); run = 1; ant = g[yy][xx]; }
+      }
+      if(run>=5) total += 3 + (run-5);
+    }
+    for(xx=0;xx<n;xx++){
+      run = 1; ant = g[0][xx];
+      for(yy=1;yy<n;yy++){
+        if(g[yy][xx]===ant) run++;
+        else { if(run>=5) total += 3 + (run-5); run = 1; ant = g[yy][xx]; }
+      }
+      if(run>=5) total += 3 + (run-5);
+    }
+    for(yy=0;yy<n-1;yy++) for(xx=0;xx<n-1;xx++){
+      var s = g[yy][xx]+g[yy][xx+1]+g[yy+1][xx]+g[yy+1][xx+1];
+      if(s===0||s===4) total += 3;
+    }
+    var a1 = [1,0,1,1,1,0,1,0,0,0,0], a2 = [0,0,0,0,1,0,1,1,1,0,1];
+    function varre(pega){
+      for(var k=0;k+11<=n;k++){
+        var ok1 = true, ok2 = true;
+        for(var j=0;j<11;j++){
+          var val = pega(k+j);
+          if(val !== a1[j]) ok1 = false;
+          if(val !== a2[j]) ok2 = false;
+        }
+        if(ok1||ok2) total += 40;
+      }
+    }
+    for(yy=0;yy<n;yy++) varre((function(f){ return function(k){ return g[f][k]; }; })(yy));
+    for(xx=0;xx<n;xx++) varre((function(f){ return function(k){ return g[k][f]; }; })(xx));
+    for(yy=0;yy<n;yy++) for(xx=0;xx<n;xx++) escuros += g[yy][xx];
+    total += Math.floor(Math.abs(escuros*100/(n*n) - 50)/5)*10;
+    return total;
+  }
+  function aplicarFormato(g, m){
+    var fb = FORMATO_L[m], k;
+    for(k=0;k<15;k++){
+      var vb = fb.charAt(k) === "1" ? 1 : 0;
+      if(k < 6)       g[8][k] = vb;
+      else if(k === 6) g[8][7] = vb;
+      else if(k === 7) g[8][8] = vb;
+      else if(k === 8) g[7][8] = vb;
+      else             g[14-k][8] = vb;
+      if(k < 7) g[n-1-k][8] = vb;
+      else      g[8][n-15+k] = vb;
+    }
+    g[n-8][8] = 1;
+    if(versao >= 7){
+      var vv = INFO_VERSAO[versao];
+      for(k=0;k<18;k++){
+        var bv = vv.charAt(17-k) === "1" ? 1 : 0;
+        g[n-11 + (k%3)][Math.floor(k/3)] = bv;
+        g[Math.floor(k/3)][n-11 + (k%3)] = bv;
+      }
+    }
+  }
+
+  var melhor = null, melhorNota = Infinity;
+  for(var m2=0;m2<8;m2++){
+    var g3 = [];
+    for(var y3=0;y3<n;y3++){
+      var l3 = [];
+      for(var x3=0;x3<n;x3++)
+        l3.push(fixo[y3][x3] ? mod[y3][x3] : (mod[y3][x3] ^ (mascara(m2,y3,x3)?1:0)));
+      g3.push(l3);
+    }
+    aplicarFormato(g3, m2);
+    var nota = penalidade(g3);
+    if(nota < melhorNota){ melhorNota = nota; melhor = g3; }
+  }
+  return { modulos: melhor, tamanho: n };
+}
+
+function desenharQr(){
+  var alvo = document.getElementById("qrAlvo");
+  if(!alvo || alvo.getAttribute("data-pronto") === "1") return;
+  var local = (location.protocol === "file:");
+  var url = local ? location.href : (location.origin + location.pathname);
+  document.getElementById("qrEndereco").textContent = url;
+
+  var r = qrModules(url);
+  if(!r){
+    alvo.textContent = "Endereço longo demais para o código; use o texto ao lado.";
+    return;
+  }
+  var borda = 4, lado = r.tamanho + borda*2, caminho = "";
+  for(var y=0;y<r.tamanho;y++) for(var x=0;x<r.tamanho;x++)
+    if(r.modulos[y][x]) caminho += "M" + (x+borda) + " " + (y+borda) + "h1v1h-1z";
+
+  alvo.innerHTML =
+    '<svg viewBox="0 0 ' + lado + ' ' + lado + '" role="img" ' +
+    'aria-label="Código QR com o endereço desta página, transcrito ao lado em texto." ' +
+    'shape-rendering="crispEdges"><rect width="' + lado + '" height="' + lado + '" fill="#FFFFFF"/>' +
+    '<path d="' + caminho + '" fill="#10203F"/></svg>';
+  alvo.setAttribute("data-pronto","1");
+
+  if(local){
+    var nota = document.createElement("p");
+    nota.style.cssText = "font-size:.78rem;color:var(--sinal);margin:.6rem 0 0;max-width:22ch";
+    nota.textContent = "Esta cópia está aberta como arquivo local: o código só funcionará em outro aparelho depois de publicada.";
+    alvo.appendChild(nota);
+  }
+}
+
+irPara(0);
+
+/* RNF05 — guarda a página para funcionar sem rede depois da primeira visita.
+   Só em servidor seguro: aberto como arquivo local não há service worker. */
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* segue sem cache offline */ });
+  });
+}
+})();
+</script>
+</body>
+</html>
