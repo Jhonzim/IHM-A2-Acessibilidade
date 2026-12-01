@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo Difícil — acessibilidade na prática</title>
+<meta name="description" content="Recurso didático sobre acessibilidade digital: seis telas que criam barreiras de propósito, cada uma com a explicação e a versão corrigida. Baseado no eMAG 3.1 e na WCAG 2.2.">
+<meta name="theme-color" content="#10203F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310203F'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23F4F4EF' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#10203F; --tinta-70:#4A5570; --papel:#F4F4EF; --branco:#FFFFFF; --linha:#D6D6CE;
+  --sinal:#A81C2E; --sinal-fraco:#F6E4E6; --conforme:#0E6B4F; --conforme-fraco:#E0F0E9; --foco:#1E5BE6;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:2px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.pular{position:absolute;left:-9999px;top:0;z-index:99;background:var(--tinta);color:#fff;padding:.7rem 1.1rem;font-weight:600}
+.pular:focus{left:8px;top:8px}
+.oculto-visual{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+section[hidden],[hidden]{display:none !important}
+
+/* ——— barra superior ——— */
+.topo{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:1rem;padding:.5rem 1.3rem;background:var(--tinta);color:#EDEFF4}
+.marca{font-family:var(--mono);font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:.75rem}
+.passos{display:flex;gap:6px;margin:0 0 0 auto;padding:0;list-style:none}
+.passos li{width:26px;height:6px;background:#3A4666;border-radius:1px}
+.passos li[data-feito]{background:#7C89AC}
+.passos li[data-ativo]{background:#EDEFF4}
+.topo__etapa{font-family:var(--mono);font-size:.75rem;color:#C3CADB;min-width:6.5rem;text-align:right}
+
+/* ——— palco ——— */
+main{max-width:70rem;margin:0 auto;padding:.75rem 1.4rem 6.5rem}
+.olho{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-70);margin:0 0 .3rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.02;margin:0 0 1rem;letter-spacing:-.02em}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.2vw,2.3rem);line-height:1.1;margin:0;letter-spacing:-.01em}
+h3{font-family:var(--sans);font-weight:800;font-size:1rem;margin:0 0 .4rem;line-height:1.35}
+p{margin:0 0 1rem}
+
+/* ——— botões ——— */
+.btn{font-family:var(--sans);font-size:.95rem;font-weight:600;background:var(--tinta);color:#fff;border:2px solid var(--tinta);padding:.6rem 1.15rem;border-radius:4px;cursor:pointer;line-height:1.2}
+.btn:hover{background:#1D3059}
+.btn--vazio{background:#fff;color:var(--tinta)}
+.btn--vazio:hover{background:var(--tinta);color:#fff}
+.btn--peq{font-size:.85rem;padding:.42rem .85rem}
+.btn--grande{font-size:1.15rem;padding:.85rem 1.6rem}
+.btn--alerta{background:var(--sinal);border-color:var(--sinal)}
+.btn--alerta:hover{background:#8A1626}
+.btn--ok{background:var(--conforme);border-color:var(--conforme)}
+.btn--ok:hover{background:#0A5640}
+.btn[disabled]{opacity:.4;cursor:default}
+.chip{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:600;background:#E8EAF0;color:var(--tinta);border:1px solid var(--tinta-70);padding:.1rem .45rem;border-radius:2px;white-space:nowrap}
+
+/* ——— modelo de cada tela ——— */
+.cena__topo{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem}
+.cena__topo .olho{margin:0}
+.contexto{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.8rem}
+.ctx{background:var(--branco);border:1px solid var(--linha);border-left:6px solid var(--tinta);padding:.5rem 1rem}
+.ctx--simula{border-left-color:var(--foco)}
+.ctx__rotulo{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-70);margin:0 0 .25rem}
+.ctx__n{display:inline-grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--tinta);color:#fff;font-size:.68rem;letter-spacing:0}
+.ctx--simula .ctx__n{background:var(--foco)}
+.ctx__texto{font-size:1.06rem;font-weight:600;margin:0;line-height:1.35}
+@media(max-width:46rem){.contexto{grid-template-columns:1fr}}
+
+/* ——— área de simulação ——— */
+.sim{border:2px solid var(--sinal);background:var(--branco)}
+.sim__barra{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.45rem .9rem;background:var(--sinal-fraco);border-bottom:2px solid var(--sinal)}
+.sim__selo{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.76rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sinal)}
+.sim__selo .n{display:inline-grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:currentColor}
+.sim__selo .n span{color:#fff;font-size:.68rem;letter-spacing:0}
+.selo-ok{display:none}
+.sim[data-estado=acessivel]{border-color:var(--conforme)}
+.sim[data-estado=acessivel] .sim__barra{background:var(--conforme-fraco);border-color:var(--conforme)}
+.sim[data-estado=acessivel] .sim__selo{color:var(--conforme)}
+.sim[data-estado=acessivel] .selo-ok{display:inline}
+.sim[data-estado=acessivel] .selo-ruim{display:none}
+.alternador{display:inline-flex;border:2px solid var(--tinta);border-radius:999px;overflow:hidden;background:#fff}
+.alternador button{font-family:var(--sans);font-size:.85rem;font-weight:600;padding:.38rem .95rem;border:0;background:transparent;color:var(--tinta);cursor:pointer}
+.alternador button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.alternador button:focus-visible{outline-offset:-4px;outline-color:#fff}
+.alternador button[aria-pressed=false]:focus-visible{outline-color:var(--foco)}
+.sim__corpo{padding:.9rem 1.2rem}
+.msg{font-weight:600;margin:.8rem 0 0;padding:.55rem .8rem;border-left:5px solid var(--tinta);background:#EEF0F5}
+.msg--erro{border-color:var(--sinal);background:var(--sinal-fraco);color:var(--sinal);font-family:var(--mono);font-size:.9rem}
+.msg--ok{border-color:var(--conforme);background:var(--conforme-fraco);color:var(--conforme)}
+label{display:block;font-size:.9rem;font-weight:600;margin-bottom:.3rem}
+input[type=text]{font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;border:2px solid var(--tinta);border-radius:3px;background:#fff;color:var(--tinta);width:100%}
+.linha{display:flex;gap:.7rem;align-items:flex-end;flex-wrap:wrap}
+
+/* ——— 1 · contraste ——— */
+.codigo{font-family:var(--mono);font-size:1.7rem;padding:.8rem 1.2rem;margin:0 0 .8rem;background:#F4F4EF;color:#C9C9C4;transition:color .3s}
+.codigo.ok{color:var(--tinta);font-weight:600}
+.aviso-cor{font-size:1.05rem;margin:0 0 1rem}
+.aviso-cor .alerta{color:#D24352;font-weight:600}
+.aviso-cor .prefixo{display:none}
+.aviso-cor.ok .alerta{color:var(--sinal)}
+.aviso-cor.ok .prefixo{display:inline;background:var(--sinal);color:#fff;padding:.05rem .45rem;margin-right:.35rem;border-radius:2px}
+.deutera{filter:url(#deuteranopia)}
+.extra-sim{margin-top:1rem;padding-top:.8rem;border-top:1px dashed var(--linha);display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-size:.9rem;color:var(--tinta-70)}
+
+/* ——— 2 · teclado ——— */
+.kb-controle{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;margin-bottom:.9rem}
+.contador{font-family:var(--mono);font-size:1rem;margin:0}
+.contador strong{font-size:1.9rem;color:var(--sinal);vertical-align:-.15em;font-variant-numeric:tabular-nums}
+.kb-area{border:1px solid var(--linha);padding:.9rem;position:relative}
+.kb-area:focus{outline:2px dashed var(--tinta-70);outline-offset:2px}
+.kb-area.sem-mouse{cursor:not-allowed}
+.kb-area.sem-mouse>*{pointer-events:none}
+.kb-area.sem-foco *:focus{outline:none !important}
+.kb-pular{display:inline-block;margin-bottom:.6rem;font-weight:600;color:var(--foco)}
+.kb-menu{list-style:none;padding:0;margin:0 0 .9rem;display:flex;flex-wrap:wrap;gap:.35rem}
+.kb-menu a{display:block;padding:.3rem .6rem;font-size:.85rem;color:var(--tinta);text-decoration:none;border:1px solid var(--linha);background:#FAFAF7}
+.kb-conteudo{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.kb-conteudo p{margin:0}
+.kb-area:not(.sem-foco) :focus{outline:4px solid var(--foco) !important;outline-offset:3px;background:#E7EEFF}
+.kb-feedback{min-height:1.6rem;margin:.7rem 0 0;font-weight:600}
+
+/* ——— 3 · leitor de tela ——— */
+.leitor{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.leitor__rotulo{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.45rem;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-70)}
+.mock{border:1px solid var(--linha);padding:.8rem;background:#fff;min-height:12.6rem;transition:background .3s}
+.mock__titulo{font-family:var(--serif);font-size:1.25rem;font-weight:600;margin:0 0 .4rem;line-height:1.2}
+.mock__mapa{display:block;width:100%;height:2.8rem;margin-bottom:.5rem}
+.mock__op{display:flex;align-items:center;gap:.7rem;margin-bottom:.35rem}
+.mock__icone{width:26px;height:26px;flex:none}
+.mock__btn{font-family:var(--sans);font-size:.9rem;font-weight:600;background:var(--tinta);color:#fff;border:2px solid var(--tinta);padding:.25rem .75rem;border-radius:3px;cursor:pointer}
+.mock.apagada,.mock.apagada *{background:#07080B !important;color:#07080B !important;border-color:#07080B !important}
+.mock.apagada svg{visibility:hidden}
+.voz__acoes{display:flex;gap:.6rem;margin-bottom:.5rem}
+.transcricao{list-style:none;margin:0;padding:.7rem .9rem;background:#0F1116;color:#E6EAF3;font-family:var(--mono);font-size:.95rem;line-height:1.5;min-height:9.6rem;border:1px solid #1C202B}
+.transcricao li::before{content:"🔊 ";opacity:.6}
+.transcricao li.nota{color:#F5B7BF;margin-top:.4rem}
+.transcricao li.nota.boa{color:#9FE0C4}
+.transcricao li.nota::before{content:"→ "}
+.transcricao .vazio{color:#8891A8}
+.transcricao .vazio::before{content:""}
+.codigo-html{margin:.7rem 0 0;padding:.45rem .9rem;background:#F7F7F3;border:1px solid var(--linha);font-family:var(--mono);font-size:.82rem;line-height:1.45;white-space:pre-wrap;overflow-x:auto}
+.codigo-html b{font-weight:600;padding:0 .15rem;border-radius:2px}
+.codigo-html .ruim{background:var(--sinal-fraco);color:var(--sinal)}
+.codigo-html .bom{background:var(--conforme-fraco);color:var(--conforme)}
+.codigo-html .rot{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-70);margin-bottom:.1rem}
+@media(max-width:52rem){.leitor{grid-template-columns:1fr}}
+
+/* ——— 4 · texto alternativo ——— */
+.alt-grade{display:grid;grid-template-columns:1.15fr 1fr;gap:1.2rem;align-items:start}
+.foto{width:100%;height:auto;display:block;border:1px solid var(--linha)}
+.ouvido{margin:.7rem 0 0;padding:.6rem .85rem;background:#0F1116;color:#E6EAF3;font-family:var(--mono);font-size:.92rem;line-height:1.5}
+.ouvido__rotulo{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#8E99B4;margin-bottom:.15rem}
+.opcoes{display:flex;flex-direction:column;gap:.55rem}
+.opcao{text-align:left;font-family:var(--sans);font-size:.98rem;line-height:1.35;background:#fff;color:var(--tinta);border:2px solid var(--linha);padding:.6rem .8rem;border-radius:4px;cursor:pointer}
+.opcao:hover{border-color:var(--tinta)}
+.opcao .letra{font-family:var(--mono);font-weight:600;margin-right:.45rem}
+.opcao[data-res=certo]{border-color:var(--conforme);background:var(--conforme-fraco)}
+.opcao[data-res=errado]{border-color:var(--sinal);background:var(--sinal-fraco)}
+@media(max-width:52rem){.alt-grade{grid-template-columns:1fr}}
+
+/* ——— 5 · vídeo ——— */
+.video-grade{display:grid;grid-template-columns:1.2fr 1fr;gap:1.3rem;align-items:start}
+.player{background:#0F1116;padding:.9rem;border:1px solid #1C202B}
+.palco{height:11rem;background:#171A22;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.falante{width:78px;height:78px;border-radius:50%;background:#39415A}
+.onda{display:flex;gap:5px;align-items:flex-end;height:44px;margin-left:1.1rem}
+.onda span{width:7px;background:#5C6788;height:12px}
+.tocando .onda span{animation:pulso 1.1s ease-in-out infinite}
+.tocando .onda span:nth-child(2){animation-delay:.15s}
+.tocando .onda span:nth-child(3){animation-delay:.3s}
+.tocando .onda span:nth-child(4){animation-delay:.45s}
+.tocando .onda span:nth-child(5){animation-delay:.6s}
+@keyframes pulso{0%,100%{height:12px}50%{height:40px}}
+.legenda{position:absolute;left:0;right:0;bottom:0;margin:0;background:rgba(0,0,0,.85);color:#fff;padding:.55rem .8rem;font-size:1.05rem;text-align:center;min-height:2.6rem}
+.player__base{display:flex;align-items:center;gap:.9rem;margin-top:.75rem;flex-wrap:wrap}
+.player__info{font-family:var(--mono);font-size:.78rem;color:#A9B2C8}
+.pergunta__t{font-size:1.15rem;font-weight:800;margin:0 0 .7rem}
+@media(max-width:52rem){.video-grade{grid-template-columns:1fr}}
+
+/* ——— 6 · formulário ——— */
+.form-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;gap:1rem;flex-wrap:wrap}
+.relogio{font-family:var(--mono);font-size:1.6rem;font-weight:600;color:var(--sinal);margin:0;font-variant-numeric:tabular-nums}
+.relogio.ok{font-size:1rem;color:var(--conforme)}
+.form-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:.9rem}
+.form-grade input[aria-invalid=true]{border-color:var(--sinal);background:var(--sinal-fraco)}
+@media(max-width:52rem){.form-grade{grid-template-columns:1fr}}
+
+/* ——— abertura ——— */
+.abertura{padding-top:2.2rem}
+.lead{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,1.75rem);line-height:1.3;max-width:34ch;margin:0 0 2rem}
+.como{list-style:none;padding:0;margin:0 0 2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.como li{background:#fff;border:1px solid var(--linha);border-top:5px solid var(--tinta);padding:1rem 1.1rem}
+.como__n{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--tinta);color:#fff;font-family:var(--mono);font-weight:600;margin-bottom:.5rem}
+.como strong{display:block;font-size:1.1rem;margin-bottom:.2rem}
+.como span.d{font-size:.95rem;color:var(--tinta-70)}
+.fonte{font-size:.82rem;color:var(--tinta-70);font-style:italic;margin-top:1.4rem}
+@media(max-width:46rem){.como{grid-template-columns:1fr}}
+
+/* ——— revelação ——— */
+.revelacao{background:var(--tinta);color:#EDEFF4;padding:1.2rem 2rem 1.3rem;margin-top:.2rem}
+.revelacao h2{color:#fff;font-size:clamp(2.2rem,4.6vw,3.2rem)}
+.revelacao .destaque{font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.3rem);font-style:italic;color:#fff;max-width:62ch;margin:.4rem 0 .8rem}
+.placar{list-style:none;padding:0;margin:0;border-top:1px solid #3A4666}
+.placar li{display:grid;grid-template-columns:13rem 1fr auto;gap:1rem;align-items:baseline;padding:.32rem 0;border-bottom:1px solid #3A4666}
+.placar b{color:#fff}
+.placar span{color:#C3CADB}
+.placar code{font-family:var(--mono);color:#F0A9B2;font-size:.8rem;white-space:nowrap}
+.validador{display:grid;grid-template-columns:auto 1fr;gap:1.3rem;align-items:center;margin-top:.8rem;background:#fff;border:2px solid var(--tinta);padding:.7rem 1.3rem}
+.validador__nota{font-family:var(--mono);font-size:2.6rem;font-weight:600;color:var(--sinal);line-height:1}
+.validador__nota small{font-size:1rem;color:var(--tinta-70)}
+.validador p{margin:0}
+@media(max-width:52rem){.placar li{grid-template-columns:1fr}}
+
+/* ——— encerramento ——— */
+.manifesto{font-family:var(--serif);font-size:clamp(1.6rem,3.6vw,2.5rem);line-height:1.2;max-width:26ch;margin:1rem 0 1rem}
+.lema{font-family:var(--serif);font-size:clamp(2rem,4.6vw,3.2rem);color:var(--sinal);font-weight:600;margin:1.2rem 0}
+.cartao-qr{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:center;border:2px solid var(--tinta);background:#fff;padding:1.2rem;margin:1.2rem 0 0}
+.cartao-qr svg{width:160px;height:160px;display:block;background:#fff;flex:none}
+.cartao-qr .endereco{font-family:var(--mono);font-size:.82rem;word-break:break-all;max-width:34ch}
+
+/* ——— rodapé fixo ——— */
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:auto 1fr auto auto;gap:.8rem;align-items:center;padding:.6rem 1.3rem;background:#fff;border-top:2px solid var(--tinta)}
+.rodape__titulo{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-70);text-align:center}
+.rodape__teclas{display:block;font-size:.68rem;letter-spacing:.04em;text-transform:none;opacity:.8}
+.invisivel{visibility:hidden}
+
+/* ——— modal de explicação ——— */
+.modal{border:0;padding:0;width:min(48rem,calc(100% - 2rem));max-height:calc(100vh - 2rem);overflow:auto;border-top:10px solid var(--sinal);background:#fff;color:var(--tinta);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal::backdrop{background:rgba(16,32,63,.75)}
+.modal__dentro{padding:1.3rem 1.7rem 1.5rem}
+.modal__topo{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.6rem}
+.modal__topo .olho{margin:0;color:var(--sinal);font-weight:600}
+.modal__fechar{font-size:1.5rem;line-height:1;width:2.4rem;height:2.4rem;border:2px solid var(--linha);background:#fff;color:var(--tinta);border-radius:50%;cursor:pointer}
+.modal__fechar:hover{border-color:var(--tinta)}
+.modal__frase{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.6vw,2.35rem);line-height:1.12;margin:0 0 .9rem;letter-spacing:-.01em}
+.modal__extra{font-size:1.05rem;font-weight:600;background:#FFF4D1;border-left:5px solid #C99A00;padding:.5rem .8rem;margin:0 0 1rem}
+.modal h3{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-70);font-weight:600;margin:0 0 .45rem}
+.erros{list-style:none;counter-reset:e;padding:0;margin:0 0 1.1rem}
+.erros li{counter-increment:e;display:grid;grid-template-columns:2rem 1fr auto;gap:.7rem;align-items:start;padding:.5rem 0;border-top:1px solid var(--linha);font-size:1.02rem;line-height:1.4}
+.erros li::before{content:counter(e);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--sinal);color:#fff;font-family:var(--mono);font-weight:600;font-size:.85rem}
+.erros code{font-family:var(--mono);font-size:.88em;background:#F1F1EC;padding:0 .2rem}
+.modal__duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.1rem}
+.modal__duo>div{background:var(--papel);padding:.7rem .9rem}
+.modal__duo>div.corr{background:var(--conforme-fraco)}
+.modal__duo p{margin:0;font-size:.98rem;line-height:1.4}
+.modal__fonte{font-size:.78rem;color:var(--tinta-70);font-style:italic;margin:0 0 1rem}
+.modal__acoes{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:46rem){.modal__duo{grid-template-columns:1fr}.erros li{grid-template-columns:2rem 1fr}.erros li .chips{grid-column:2}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <filter id="deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+</svg>
+
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <span class="marca">Modo Difícil</span>
+  <ol class="passos" id="passos" aria-hidden="true"></ol>
+  <span class="topo__etapa" id="rotuloEtapa"></span>
+</header>
+
+<p class="oculto-visual" role="status" aria-live="polite" id="aviso"></p>
+
+<main id="conteudo">
+
+<!-- ═════════ 0 · ABERTURA ═════════ -->
+<section id="cena-0" class="abertura" aria-labelledby="t0">
+  <p class="olho">Interface Homem-Máquina · Acessibilidade digital</p>
+  <h1 id="t0">Modo Difícil</h1>
+  <p class="lead">Um site que atrapalha você de propósito — para mostrar que a barreira está na interface, não na pessoa.</p>
+  <ol class="como">
+    <li><span class="como__n">1</span><strong>Leia a missão</strong><span class="d">Cada tela diz o que você vai fazer e qual situação ela simula.</span></li>
+    <li><span class="como__n">2</span><strong>Tente cumprir</strong><span class="d">Na área de simulação, a tela vai criar uma barreira no seu caminho.</span></li>
+    <li><span class="como__n">3</span><strong>Entenda o erro</strong><span class="d">Uma janela explica o que deu errado e mostra a versão corrigida.</span></li>
+  </ol>
+  <button type="button" class="btn btn--grande" data-ir="1">Começar →</button>
+  <p class="fonte">Seis barreiras, cada uma baseada em uma recomendação do eMAG 3.1 (Modelo de Acessibilidade em Governo Eletrônico) e da WCAG 2.2.</p>
+</section>
+
+<!-- ═════════ 1 · CONTRASTE ═════════ -->
+<section id="cena-1" hidden aria-labelledby="t1">
+  <div class="cena__topo"><p class="olho">Barreira 1 de 6 · Perceptível</p><h2 id="t1">Contraste e cor</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Ler o código abaixo e digitá-lo no campo.</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Como um texto apagado chega para quem tem baixa visão — ou para qualquer pessoa no sol.</p></div>
+  </div>
+  <div class="sim" data-cena="1" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · versão com barreira</span><span class="selo-ok">Versão corrigida</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo" id="areaContraste">
+      <p class="codigo" id="codigo">Código: 7K3M9</p>
+      <p class="aviso-cor" id="avisoCor">Agendamento confirmado para 14h. <span class="alerta"><span class="prefixo">⚠ Atenção:</span>Chegue 30 minutos antes.</span></p>
+      <div class="linha">
+        <div style="flex:1;min-width:12rem"><label for="protocolo">Código do protocolo</label><input type="text" id="protocolo" autocomplete="off" placeholder="Digite o código"></div>
+        <button type="button" class="btn" id="btnProtocolo">Confirmar</button>
+      </div>
+      <p class="msg" id="msgProtocolo" hidden></p>
+      <div class="extra-sim">
+        <button type="button" class="btn btn--vazio btn--peq" id="btnDalt" aria-pressed="false">Ver como uma pessoa daltônica</button>
+        <span>Repare no aviso em vermelho: sem a cor, ele some no meio do texto.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 2 · TECLADO ═════════ -->
+<section id="cena-2" hidden aria-labelledby="t2">
+  <div class="cena__topo"><p class="olho">Barreira 2 de 6 · Operável</p><h2 id="t2">Navegar só pelo teclado</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Chegar ao botão “Avançar” usando só a tecla Tab e o Enter.</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Quem não usa mouse: pessoas com deficiência motora, com tremor ou que usam leitor de tela.</p></div>
+  </div>
+  <div class="sim" data-cena="2" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · versão com barreira</span><span class="selo-ok">Versão corrigida</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo">
+      <div class="kb-controle">
+        <button type="button" class="btn" id="btnIniciarTab">Começar aqui</button>
+        <p class="contador">Tabs pressionados: <strong id="contaTab">0</strong></p>
+      </div>
+      <div class="kb-area sem-mouse sem-foco" id="kbArea" tabindex="-1">
+        <a href="#kbConteudo" class="kb-pular" id="kbPular" hidden>Pular para o conteúdo</a>
+        <ul class="kb-menu" id="kbMenu"></ul>
+        <div class="kb-conteudo" id="kbConteudo" tabindex="-1">
+          <p>Unidade sugerida para você: <strong>Unidade Centro</strong></p>
+          <button type="button" class="btn" id="btnKbAvancar">Avançar</button>
+        </div>
+      </div>
+      <p class="kb-feedback" id="kbFeedback" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 3 · LEITOR DE TELA ═════════ -->
+<section id="cena-3" hidden aria-labelledby="t3">
+  <div class="cena__topo"><p class="olho">Barreira 3 de 6 · Perceptível e Robusto</p><h2 id="t3">Leitor de tela e HTML semântico</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Com a tela apagada, ouvir a página e escolher a opção que agenda um exame de sangue.</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Como uma pessoa cega usa a página: pela voz do leitor de tela, que lê o código — não o visual.</p></div>
+  </div>
+  <div class="sim" data-cena="3" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · HTML sem semântica</span><span class="selo-ok">Versão corrigida · HTML semântico</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo">
+      <div class="leitor">
+        <div>
+          <div class="leitor__rotulo"><span>A tela</span><button type="button" class="btn btn--vazio btn--peq" id="btnLuz" aria-pressed="false">Acender a tela</button></div>
+          <div class="mock apagada" id="mock"></div>
+        </div>
+        <div>
+          <div class="leitor__rotulo"><span>O que o leitor de tela fala</span></div>
+          <div class="voz__acoes"><button type="button" class="btn" id="btnOuvir">▶ Ouvir a página</button><button type="button" class="btn btn--vazio btn--peq" id="btnParar">Parar</button></div>
+          <ol class="transcricao" id="transcricao"></ol>
+        </div>
+      </div>
+      <div class="codigo-html" id="codigoHtml"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 4 · TEXTO ALTERNATIVO ═════════ -->
+<section id="cena-4" hidden aria-labelledby="t4">
+  <div class="cena__topo"><p class="olho">Barreira 4 de 6 · Perceptível</p><h2 id="t4">Imagem sem descrição</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Escolher qual texto descreve melhor a foto para quem não pode vê-la.</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Uma foto publicada sem descrição útil: quem usa leitor de tela ouve só o nome do arquivo.</p></div>
+  </div>
+  <div class="sim" data-cena="4" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · versão com barreira</span><span class="selo-ok">Versão corrigida</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo">
+      <div class="alt-grade">
+        <div>
+          <svg id="fotoPraia" viewBox="0 0 620 230" class="foto" role="img" aria-label="Foto da simulação. A descrição dela é o exercício desta tela.">
+            <defs>
+              <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8FC4E8"/><stop offset="100%" stop-color="#D6E9F5"/></linearGradient>
+              <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E7F72"/><stop offset="100%" stop-color="#5FAE9C"/></linearGradient>
+            </defs>
+            <rect width="620" height="230" fill="url(#ceu)"/>
+            <circle cx="88" cy="44" r="19" fill="#FBE38A"/>
+            <ellipse cx="470" cy="40" rx="52" ry="16" fill="#F2F7FB" opacity=".92"/>
+            <ellipse cx="512" cy="48" rx="38" ry="13" fill="#F2F7FB" opacity=".92"/>
+            <path d="M430 108 L487 34 L545 108 Z" fill="#2F5A46"/>
+            <path d="M508 108 L556 48 L604 108 Z" fill="#3B6B54"/>
+            <g fill="#B9C3CC"><rect x="300" y="66" width="17" height="42"/><rect x="322" y="54" width="14" height="54"/><rect x="341" y="72" width="19" height="36"/><rect x="365" y="60" width="15" height="48"/><rect x="385" y="78" width="18" height="30"/></g>
+            <rect x="0" y="104" width="620" height="46" fill="url(#mar)"/>
+            <path d="M0 148 Q310 132 620 148 L620 230 L0 230 Z" fill="#E8DCC0"/>
+            <g id="praiaCena"></g>
+          </svg>
+          <p class="ouvido"><span class="ouvido__rotulo">O leitor de tela fala:</span><span id="ouvidoFoto"></span></p>
+        </div>
+        <div>
+          <p class="pergunta__t">Qual texto alternativo (alt) você escolheria?</p>
+          <div class="opcoes" id="opcoesAlt">
+            <button type="button" class="opcao" data-alt="a"><span class="letra">A</span>“IMG_0347.jpg”</button>
+            <button type="button" class="opcao" data-alt="b"><span class="letra">B</span>“Praia”</button>
+            <button type="button" class="opcao" data-alt="c"><span class="letra">C</span>“Praia cheia em um dia de sol, com pessoas sob guarda-sóis coloridos e prédios e morros ao fundo.”</button>
+          </div>
+          <p class="msg" id="msgAlt" hidden></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 5 · VÍDEO ═════════ -->
+<section id="cena-5" hidden aria-labelledby="t5">
+  <div class="cena__topo"><p class="olho">Barreira 5 de 6 · Perceptível</p><h2 id="t5">Vídeo sem legenda</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Assistir ao vídeo e responder: que documento você precisa levar?</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Como uma pessoa surda recebe um vídeo sem legenda: imagem em movimento e nenhuma informação.</p></div>
+  </div>
+  <div class="sim" data-cena="5" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · versão com barreira</span><span class="selo-ok">Versão corrigida</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo">
+      <div class="video-grade">
+        <div class="player">
+          <div class="palco" id="palco">
+            <div class="falante"></div>
+            <div class="onda"><span></span><span></span><span></span><span></span><span></span></div>
+            <p class="legenda" id="legenda" hidden></p>
+          </div>
+          <div class="player__base">
+            <button type="button" class="btn btn--peq" id="btnPlay" style="background:#fff;color:var(--tinta);border-color:#fff">▶ Reproduzir</button>
+            <span class="player__info" id="playerInfo"></span>
+          </div>
+        </div>
+        <div>
+          <p class="pergunta__t">Que documento você precisa levar?</p>
+          <div class="opcoes">
+            <button type="button" class="opcao" data-doc="certo">Documento oficial com foto</button>
+            <button type="button" class="opcao" data-doc="errado">Comprovante de residência</button>
+            <button type="button" class="opcao" data-doc="errado">Cartão do SUS</button>
+          </div>
+          <p class="msg" id="msgVideo" hidden></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 6 · FORMULÁRIO ═════════ -->
+<section id="cena-6" hidden aria-labelledby="t6">
+  <div class="cena__topo"><p class="olho">Barreira 6 de 6 · Compreensível</p><h2 id="t6">Formulário com pressa</h2></div>
+  <div class="contexto">
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Preencher o cadastro e enviar antes que o tempo acabe.</p></div>
+    <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Quem precisa de mais tempo ou de linguagem simples — e quem usa leitor de tela para preencher.</p></div>
+  </div>
+  <div class="sim" data-cena="6" data-estado="barreira">
+    <div class="sim__barra">
+      <span class="sim__selo"><span class="n"><span>3</span></span><span class="selo-ruim">Experimente · versão com barreira</span><span class="selo-ok">Versão corrigida</span></span>
+      <div class="alternador" role="group" aria-label="Versão da simulação"><button type="button" data-versao="barreira" aria-pressed="true">Com barreira</button><button type="button" data-versao="acessivel" aria-pressed="false">Corrigida</button></div>
+    </div>
+    <div class="sim__corpo">
+      <div class="form-topo">
+        <p style="margin:0;font-weight:600">Cadastro do requerente</p>
+        <p class="relogio" id="relogio"></p>
+      </div>
+      <div class="form-grade" id="formGrade">
+        <div><label id="lbA" data-para="fA"></label><input type="text" id="fA" autocomplete="off"></div>
+        <div><label id="lbB" data-para="fB"></label><input type="text" id="fB" autocomplete="off" inputmode="numeric"></div>
+        <div><label id="lbC" data-para="fC"></label><input type="text" id="fC" autocomplete="off"></div>
+      </div>
+      <button type="button" class="btn" id="btnEnviar">Enviar</button>
+      <div class="msg" id="msgForm" hidden></div>
+      <p class="ouvido"><span class="ouvido__rotulo">O leitor de tela anuncia ao entrar no campo:</span><span id="ouvidoForm">— clique em um campo —</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 7 · REVELAÇÃO ═════════ -->
+<section id="cena-7" hidden aria-labelledby="t7">
+  <div class="revelacao">
+    <p class="olho" style="color:#8E9CBE">A virada</p>
+    <h2 id="t7">Nada disso era bug.</h2>
+    <p class="destaque">Cada barreira foi programada de propósito — e cada uma descumpre uma regra do eMAG, obrigatório nos sites do governo desde 2007.</p>
+    <ol class="placar">
+      <li><b>1 · Contraste e cor</b><span>Texto apagado e aviso marcado só em vermelho</span><code>eMAG 4.1 · 4.2</code></li>
+      <li><b>2 · Só teclado</b><span>Foco invisível, ordem embaralhada, sem atalho</span><code>eMAG 4.4 · 1.4 · 1.5</code></li>
+      <li><b>3 · Leitor de tela</b><span>HTML sem semântica e links “clique aqui”</span><code>eMAG 1.2 · 1.3 · 3.5</code></li>
+      <li><b>4 · Imagem</b><span>Texto alternativo ausente ou vazio de sentido</span><code>eMAG 3.6</code></li>
+      <li><b>5 · Vídeo</b><span>Sem legenda, sem transcrição, sem Libras</span><code>eMAG 5.1</code></li>
+      <li><b>6 · Formulário</b><span>Tempo curto, rótulo solto, erro sem explicação</span><code>eMAG 2.5 · 6.2 · 6.6</code></li>
+    </ol>
+  </div>
+  <div class="validador">
+    <p class="validador__nota">7,8<small> / 10</small></p>
+    <p><strong>E o validador automático?</strong> Ele confere se o <code>alt</code> existe, não se ele faz sentido. Nos 80 serviços públicos digitais prioritários do governo federal, a nota média no AccessMonitor foi 7,8 — e <strong>nenhum</strong> tirou 10. Só teste com pessoas reais mostra se funciona.<br><span class="fonte" style="margin:0">Nunes, Pacheco, Souza e Monteiro (IHC 2025).</span></p>
+  </div>
+</section>
+
+<!-- ═════════ 8 · ENCERRAMENTO ═════════ -->
+<section id="cena-8" hidden aria-labelledby="t8">
+  <p class="olho">Encerramento</p>
+  <h2 id="t8" class="manifesto">A barreira não está na pessoa. Está na interface — e tem correção.</h2>
+  <p style="font-size:1.1rem;max-width:58ch">Este recurso não simula ter uma deficiência: quem usa leitor de tela ou teclado tem prática e estratégia que você não teve em trinta segundos. Ele mostra <strong>como a interface decide quem entra</strong>.</p>
+  <p class="lema">Nada sobre nós sem nós.</p>
+  <div class="cartao-qr">
+    <div id="qrAlvo"></div>
+    <div>
+      <h3>Experimente no seu celular</h3>
+      <p style="font-size:.95rem;margin-bottom:.4rem">Aponte a câmera para o código ou digite o endereço:</p>
+      <p class="endereco" id="qrEndereco"></p>
+    </div>
+  </div>
+  <p class="fonte">Baseado no eMAG 3.1, na WCAG 2.2 e na Lei Brasileira de Inclusão (13.146/2015). Recurso produzido para a disciplina de Interface Homem-Máquina.</p>
+</section>
+
+</main>
+
+<nav class="rodape" id="controles" aria-label="Navegação entre as telas">
+  <button type="button" class="btn btn--vazio" id="btnVoltar">← Anterior</button>
+  <span class="rodape__titulo"><span id="tituloCena"></span><span class="rodape__teclas" aria-hidden="true">← → navegar · E explicação</span></span>
+  <button type="button" class="btn btn--alerta" id="btnProblema">Ver o que deu errado</button>
+  <button type="button" class="btn" id="btnAvancar">Próxima →</button>
+</nav>
+
+<dialog class="modal" id="modal" aria-labelledby="modalFrase">
+  <div class="modal__dentro">
+    <div class="modal__topo">
+      <p class="olho" id="modalOlho"></p>
+      <button type="button" class="modal__fechar" id="btnFecharModal" aria-label="Fechar explicação">×</button>
+    </div>
+    <p class="modal__frase" id="modalFrase"></p>
+    <p class="modal__extra" id="modalExtra" hidden></p>
+    <h3>Erros desta tela</h3>
+    <ol class="erros" id="modalErros"></ol>
+    <div class="modal__duo">
+      <div><h3>Quem é afetado</h3><p id="modalQuem"></p></div>
+      <div class="corr"><h3>Como corrigir</h3><p id="modalCorrecao"></p></div>
+    </div>
+    <p class="modal__fonte" id="modalFonte" hidden></p>
+    <div class="modal__acoes">
+      <button type="button" class="btn btn--ok" id="btnVerCorrigido">Ver a versão corrigida</button>
+      <button type="button" class="btn btn--vazio" id="btnModalProxima">Próxima tela →</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ═════════ ROTEIRO ═════════ */
+var CENAS = [
+  { nome:"Abertura",              titulo:"Modo Difícil — acessibilidade na prática" },
+  { nome:"1 · Contraste e cor",   titulo:"Barreira 1: contraste e cor — Modo Difícil" },
+  { nome:"2 · Só teclado",        titulo:"Barreira 2: navegar só pelo teclado — Modo Difícil" },
+  { nome:"3 · Leitor de tela",    titulo:"Barreira 3: leitor de tela e HTML semântico — Modo Difícil" },
+  { nome:"4 · Imagem sem descrição", titulo:"Barreira 4: imagem sem descrição — Modo Difícil" },
+  { nome:"5 · Vídeo sem legenda", titulo:"Barreira 5: vídeo sem legenda — Modo Difícil" },
+  { nome:"6 · Formulário com pressa", titulo:"Barreira 6: formulário com pressa — Modo Difícil" },
+  { nome:"Nada disso era bug",    titulo:"Nada disso era bug — Modo Difícil" },
+  { nome:"Encerramento",          titulo:"Nada sobre nós sem nós — Modo Difícil" }
+];
+
+/* Conteúdo do modal de cada barreira: frase principal, erros, quem é afetado, correção. */
+var MODAIS = {
+  1:{ olho:"Barreira 1 · Contraste e cor",
+      frase:"Se não dá para ler, não dá para usar.",
+      erros:[
+        ["Texto cinza-claro sobre fundo claro: contraste de <strong>1,5:1</strong>. O mínimo é <strong>4,5:1</strong>.", "eMAG 4.1"],
+        ["O aviso importante (“chegue 30 minutos antes”) foi marcado <strong>só com a cor vermelha</strong>. Para quem é daltônico, ele some.", "eMAG 4.2"]
+      ],
+      quem:"Pessoas com baixa visão, daltonismo, pessoas idosas — e qualquer um lendo o celular no sol.",
+      correcao:"Escurecer o texto até 4,5:1 e escrever “Atenção:” junto da cor." },
+  2:{ olho:"Barreira 2 · Só teclado",
+      frase:"Sem foco visível, quem usa teclado navega no escuro.",
+      erros:[
+        ["O contorno de foco foi apagado: não dá para saber onde você está.", "eMAG 4.4"],
+        ["A ordem do Tab foi embaralhada e passa por 12 itens de menu antes do conteúdo.", "eMAG 1.4"],
+        ["Não existe o atalho “Pular para o conteúdo” no início da página.", "eMAG 1.5"]
+      ],
+      quem:"Pessoas com deficiência motora, com tremor, que usam leitor de tela — ou com o mouse quebrado.",
+      correcao:"Foco sempre visível, ordem lógica e link “Pular para o conteúdo” no topo.",
+      extra:function(){ return tabs > 0 ? "Você pressionou Tab " + tabs + " vezes. Na versão corrigida, bastam 2." : ""; } },
+  3:{ olho:"Barreira 3 · Leitor de tela",
+      frase:"O leitor de tela não vê a página: ele lê o código.",
+      erros:[
+        ["O título era só um texto grande (<code>&lt;div&gt;</code>), não um título de verdade (<code>&lt;h1&gt;</code>).", "eMAG 1.3"],
+        ["Os “botões” eram <code>&lt;div&gt;</code> com “Clique aqui”: o leitor não sabe que são clicáveis nem para onde levam.", "eMAG 1.2 · 3.5"],
+        ["Os ícones e o mapa não tinham texto alternativo: o leitor só diz “imagem”.", "eMAG 3.6"]
+      ],
+      quem:"Pessoas cegas ou com baixa visão que usam leitor de tela (NVDA, VoiceOver, TalkBack).",
+      correcao:"Usar a tag certa para cada coisa (<code>h1</code>, <code>button</code>, <code>alt</code>) e textos que façam sentido sozinhos." },
+  4:{ olho:"Barreira 4 · Imagem sem descrição",
+      frase:"Ter o atributo alt não basta: ele precisa descrever a imagem.",
+      erros:[
+        ["Com o nome do arquivo (“IMG_0347.jpg”) o leitor de tela não diz nada útil.", "eMAG 3.6"],
+        ["“Praia” passa no validador automático, mas não conta o que importa: quem está ali, onde e fazendo o quê.", "eMAG 3.6"]
+      ],
+      quem:"Pessoas cegas ou com baixa visão — e quem navega com as imagens desligadas para economizar dados.",
+      correcao:"Responder no alt: o quê, onde, quem e fazendo o quê. Se a imagem for só enfeite, usar alt vazio.",
+      fonte:"Em 38 portais de notícias brasileiros, 91,4% das fotos de lugares tinham alt — mas só 23,6% descreviam o essencial. Nunes, Castro, Lima, Morais e Monteiro (IHC 2025)." },
+  5:{ olho:"Barreira 5 · Vídeo sem legenda",
+      frase:"Sem legenda, o vídeo é mudo para quem não ouve.",
+      erros:[
+        ["O vídeo não tinha legenda: a informação só existia no som.", "eMAG 5.1"],
+        ["Não havia transcrição em texto nem janela de Libras.", "eMAG 5.1"]
+      ],
+      quem:"Pessoas surdas ou com deficiência auditiva — e quem assiste sem som no ônibus.",
+      correcao:"Legenda sincronizada, transcrição em texto e, sempre que possível, Libras." },
+  6:{ olho:"Barreira 6 · Formulário com pressa",
+      frase:"Pressa e mensagens vagas expulsam quem precisa de mais tempo.",
+      erros:[
+        ["Limite de 20 segundos, sem opção de pedir mais tempo.", "eMAG 2.5"],
+        ["Rótulo solto do campo: o leitor de tela só diz “caixa de edição”, sem dizer de quê.", "eMAG 6.2"],
+        ["Erro genérico (“0x8007”) que não diz o que corrigir — e termos difíceis como “NIS/PIS/PASEP”.", "eMAG 6.6 · 3.12"]
+      ],
+      quem:"Pessoas com deficiência intelectual, dislexia, pessoas idosas, quem usa leitor de tela — e quem fica nervoso com o relógio.",
+      correcao:"Tempo ajustável, rótulo ligado ao campo (<code>label for</code>) e mensagens de erro que dizem o que fazer." }
+};
+
+var atual = 0;
+var elPassos = document.getElementById("passos");
+var elAviso  = document.getElementById("aviso");
+CENAS.forEach(function(){ elPassos.appendChild(document.createElement("li")); });
+function anunciar(t){ elAviso.textContent = ""; setTimeout(function(){ elAviso.textContent = t; }, 30); }
+function $(id){ return document.getElementById(id); }
+
+/* ═════════ VERSÃO DA SIMULAÇÃO (com barreira × corrigida) ═════════ */
+var APLICAR = {};   /* cena -> function(acessivel) */
+var RESETAR = {};   /* cena -> function() — estado limpo a cada entrada */
+
+function simDe(n){ return document.querySelector('.sim[data-cena="' + n + '"]'); }
+function acessivel(n){ var s = simDe(n); return !!s && s.getAttribute("data-estado") === "acessivel"; }
+function definirVersao(n, versao, silencioso){
+  var s = simDe(n); if(!s) return;
+  s.setAttribute("data-estado", versao);
+  s.querySelectorAll(".alternador button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-versao") === versao));
+  });
+  pararTudo();
+  if(APLICAR[n]) APLICAR[n](versao === "acessivel");
+  if(!silencioso) anunciar(versao === "acessivel" ? "Versão corrigida exibida." : "Versão com barreira exibida.");
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".alternador button");
+  if(b){ var s = b.closest(".sim"); definirVersao(parseInt(s.getAttribute("data-cena"),10), b.getAttribute("data-versao")); return; }
+  var ir = e.target.closest("[data-ir]");
+  if(ir){ irPara(parseInt(ir.getAttribute("data-ir"),10)); }
+});
+
+/* ═════════ NAVEGAÇÃO ═════════ */
+var btnVoltar = $("btnVoltar"), btnAvancar = $("btnAvancar"), btnProblema = $("btnProblema");
+
+function irPara(i){
+  if(i < 0 || i >= CENAS.length) return;
+  if(modal.open) modal.close();
+  pararTudo();
+  $("cena-" + atual).hidden = true;
+  atual = i;
+  var secao = $("cena-" + atual);
+  secao.hidden = false;
+  if(simDe(atual)) definirVersao(atual, "barreira", true);
+  if(RESETAR[atual]) RESETAR[atual]();
+  var itens = elPassos.children;
+  for(var k=0;k<itens.length;k++){
+    itens[k].removeAttribute("data-ativo"); itens[k].removeAttribute("data-feito");
+    if(k < atual) itens[k].setAttribute("data-feito","");
+    if(k === atual) itens[k].setAttribute("data-ativo","");
+  }
+  $("rotuloEtapa").textContent = "Tela " + (atual+1) + " de " + CENAS.length;
+  $("tituloCena").textContent = CENAS[atual].nome;
+  document.title = CENAS[atual].titulo;
+  btnVoltar.disabled = (atual === 0);
+  btnAvancar.disabled = (atual === CENAS.length - 1);
+  btnProblema.classList.toggle("invisivel", !MODAIS[atual]);
+  btnProblema.disabled = !MODAIS[atual];
+  window.scrollTo(0,0);
+  var h = secao.querySelector("h1,h2");
+  if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  if(atual === 8) desenharQr();
+}
+btnVoltar.addEventListener("click", function(){ irPara(atual-1); });
+btnAvancar.addEventListener("click", function(){ irPara(atual+1); });
+btnProblema.addEventListener("click", function(){ abrirModal(); });
+
+/* ═════════ MODAL DE EXPLICAÇÃO ═════════ */
+var modal = $("modal");
+var focoAntes = null;
+var timerModal = null;
+
+function abrirModal(){
+  var d = MODAIS[atual];
+  if(!d || modal.open) return;
+  clearTimeout(timerModal);
+  $("modalOlho").textContent = d.olho;
+  $("modalFrase").textContent = d.frase;
+  var extra = d.extra ? d.extra() : "";
+  $("modalExtra").textContent = extra;
+  $("modalExtra").hidden = !extra;
+  $("modalErros").innerHTML = d.erros.map(function(e){
+    return "<li><span>" + e[0] + "</span><span class='chips'><span class='chip'>" + e[1] + "</span></span></li>";
+  }).join("");
+  $("modalQuem").textContent = d.quem;
+  $("modalCorrecao").innerHTML = d.correcao;
+  $("modalFonte").textContent = d.fonte || "";
+  $("modalFonte").hidden = !d.fonte;
+  var jaCorrigida = acessivel(atual);
+  $("btnVerCorrigido").hidden = jaCorrigida;
+  focoAntes = document.activeElement;
+  pararCronometro();
+  modal.showModal();
+  (jaCorrigida ? $("btnModalProxima") : $("btnVerCorrigido")).focus();
+}
+/* abre o modal sozinho depois que a pessoa tenta a tarefa */
+function abrirModalEm(ms){
+  clearTimeout(timerModal);
+  var cena = atual;
+  timerModal = setTimeout(function(){ if(atual === cena) abrirModal(); }, ms);
+}
+modal.addEventListener("close", function(){
+  if(focoAntes && document.contains(focoAntes) && focoAntes.offsetParent !== null) focoAntes.focus();
+  else { var h = $("cena-" + atual).querySelector("h1,h2"); if(h) h.focus(); }
+});
+modal.addEventListener("click", function(e){ if(e.target === modal) modal.close(); }); /* clique fora fecha */
+$("btnFecharModal").addEventListener("click", function(){ modal.close(); });
+$("btnModalProxima").addEventListener("click", function(){ modal.close(); irPara(atual+1); });
+$("btnVerCorrigido").addEventListener("click", function(){
+  modal.close();
+  definirVersao(atual, "acessivel");
+  if(atual === 3) setTimeout(function(){ narrar(true); }, 300);
+});
+
+/* ═════════ TECLAS DO APRESENTADOR ═════════ */
+document.addEventListener("keydown", function(e){
+  if(modal.open) return;                                 /* o diálogo cuida do Esc */
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if(e.key === "ArrowRight"){ e.preventDefault(); irPara(atual+1); }
+  else if(e.key === "ArrowLeft"){ e.preventDefault(); irPara(atual-1); }
+  else if(e.key === "e" || e.key === "E"){ abrirModal(); }
+});
+
+function pararTudo(){
+  pararFala();
+  pararCronometro();
+  pararVideo();
+  clearTimeout(timerModal);
+}
+
+/* ═════════ 1 · CONTRASTE ═════════ */
+APLICAR[1] = function(ok){
+  $("codigo").classList.toggle("ok", ok);
+  $("avisoCor").classList.toggle("ok", ok);
+};
+RESETAR[1] = function(){
+  $("protocolo").value = ""; $("msgProtocolo").hidden = true;
+  $("areaContraste").classList.remove("deutera");
+  $("btnDalt").setAttribute("aria-pressed","false");
+  $("btnDalt").textContent = "Ver como uma pessoa daltônica";
+};
+$("btnDalt").addEventListener("click", function(){
+  var on = $("areaContraste").classList.toggle("deutera");
+  this.setAttribute("aria-pressed", String(on));
+  this.textContent = on ? "Voltar à visão típica" : "Ver como uma pessoa daltônica";
+  anunciar(on ? "Filtro de daltonismo aplicado." : "Filtro removido.");
+});
+function confirmarProtocolo(){
+  var v = $("protocolo").value.trim().toUpperCase().replace(/^C[ÓO]DIGO:?\s*/,"");
+  var m = $("msgProtocolo");
+  m.hidden = false;
+  if(v === "7K3M9"){
+    m.className = "msg msg--ok"; m.textContent = "Código confirmado.";
+    if(!acessivel(1)) abrirModalEm(900);
+  } else {
+    m.className = "msg msg--erro"; m.textContent = "Código não confere.";
+  }
+}
+$("btnProtocolo").addEventListener("click", confirmarProtocolo);
+$("protocolo").addEventListener("keydown", function(e){ if(e.key === "Enter") confirmarProtocolo(); });
+
+/* ═════════ 2 · SÓ TECLADO ═════════ */
+var tabs = 0;
+var kbArea = $("kbArea"), kbMenu = $("kbMenu"), kbPular = $("kbPular"), kbAvancar = $("btnKbAvancar"), kbFeedback = $("kbFeedback");
+var ITENS_MENU = ["Início","Serviços","Agendamentos","Benefícios","Documentos","Perguntas frequentes","Ouvidoria","Transparência","Legislação","Unidades","Contato","Mapa do site"];
+var linksMenu = ITENS_MENU.map(function(nome){
+  var li = document.createElement("li"), a = document.createElement("a");
+  a.href = "#"; a.textContent = nome;
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    kbFeedback.textContent = "Você abriu “" + nome + "”. Não era aqui.";
+  });
+  li.appendChild(a); kbMenu.appendChild(li); return a;
+});
+/* ordem de tabulação embaralhada da versão com barreira */
+var ORDEM_RUIM = [4,9,1,7,11,2,6,0,10,3,8,5].map(function(i){ return linksMenu[i]; }).concat([kbAvancar]);
+
+function pintarTabs(){ $("contaTab").textContent = tabs; }
+APLICAR[2] = function(ok){
+  kbArea.classList.toggle("sem-mouse", !ok);
+  kbArea.classList.toggle("sem-foco", !ok);
+  kbPular.hidden = !ok;
+  ORDEM_RUIM.forEach(function(el){ if(ok) el.removeAttribute("tabindex"); else el.setAttribute("tabindex","-1"); });
+  tabs = 0; pintarTabs(); kbFeedback.textContent = "";
+};
+RESETAR[2] = function(){ tabs = 0; pintarTabs(); kbFeedback.textContent = ""; };
+$("btnIniciarTab").addEventListener("click", function(){
+  tabs = 0; pintarTabs();
+  kbFeedback.textContent = "Pronto. Agora use só a tecla Tab (e Enter para escolher).";
+  kbArea.focus();
+});
+kbArea.addEventListener("click", function(){
+  if(kbArea.classList.contains("sem-mouse")) kbFeedback.textContent = "O mouse está desligado nesta tela. Use a tecla Tab.";
+});
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Tab" || atual !== 2 || modal.open) return;
+  if(!kbArea.contains(document.activeElement)) return;
+  tabs++; pintarTabs();
+  if(acessivel(2)) return;                     /* versão corrigida: ordem natural do HTML */
+  e.preventDefault();
+  var i = ORDEM_RUIM.indexOf(document.activeElement), n = ORDEM_RUIM.length;
+  var prox = e.shiftKey ? (i <= 0 ? n-1 : i-1) : (i + 1) % n;
+  ORDEM_RUIM[prox].focus();
+}, true);
+kbPular.addEventListener("click", function(e){ e.preventDefault(); $("kbConteudo").focus(); });
+kbAvancar.addEventListener("click", function(){
+  if(acessivel(2)){
+    kbFeedback.textContent = "Chegou! Foram " + tabs + " Tabs — e você viu o caminho o tempo todo.";
+  } else {
+    kbFeedback.textContent = "Chegou, depois de " + tabs + " Tabs sem enxergar onde estava.";
+    abrirModalEm(1000);
+  }
+});
+
+/* ═════════ 3 · LEITOR DE TELA ═════════ */
+var mock = $("mock"), transcricao = $("transcricao"), btnLuz = $("btnLuz");
+var ICONES = {
+  consulta:'<svg class="mock__icone" viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#1E5BE6"/><path d="M12 7h6v5h5v6h-5v5h-6v-5H7v-6h5z" fill="#fff"/></svg>',
+  exame:'<svg class="mock__icone" viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#A81C2E"/><path d="M15 6c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z" fill="#fff"/></svg>',
+  cancelar:'<svg class="mock__icone" viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#4A5570"/><path d="M10 10l10 10M20 10L10 20" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>'
+};
+var MAPA = '<svg class="mock__mapa" viewBox="0 0 300 50" preserveAspectRatio="none"{ATTR}><rect width="300" height="50" fill="#E3EBDD"/><path d="M0 30 Q80 10 150 28 T300 20" stroke="#fff" stroke-width="6" fill="none"/><path d="M60 0 L90 50 M210 0 L180 50" stroke="#fff" stroke-width="4"/><circle cx="70" cy="22" r="6" fill="#A81C2E"/><circle cx="160" cy="30" r="6" fill="#A81C2E"/><circle cx="240" cy="18" r="6" fill="#A81C2E"/></svg>';
+var OPCOES = [["consulta","Agendar consulta médica"],["exame","Agendar exame de sangue"],["cancelar","Cancelar horário"]];
+
+function montarMock(ok){
+  var h = "";
+  if(ok){
+    h += '<h3 class="mock__titulo">Agende sua consulta</h3>';
+    h += MAPA.replace("{ATTR}", ' role="img" aria-label="Mapa com as três unidades de atendimento"');
+    OPCOES.forEach(function(o){
+      h += '<div class="mock__op">' + ICONES[o[0]].replace("<svg ", '<svg aria-hidden="true" ') + '<button type="button" class="mock__btn" data-op="' + o[0] + '">' + o[1] + '</button></div>';
+    });
+  } else {
+    h += '<div class="mock__titulo">Agende sua consulta</div>';
+    h += MAPA.replace("{ATTR}", "");
+    OPCOES.forEach(function(o){
+      h += '<div class="mock__op">' + ICONES[o[0]] + '<div class="mock__btn" data-op="' + o[0] + '">Clique aqui</div></div>';
+    });
+  }
+  mock.innerHTML = h;
+}
+mock.addEventListener("click", function(e){
+  var b = e.target.closest("[data-op]"); if(!b) return;
+  var certo = b.getAttribute("data-op") === "exame";
+  pararFala();
+  transcricao.innerHTML = "";
+  var li = document.createElement("li");
+  li.className = "nota" + (certo ? " boa" : "");
+  li.textContent = acessivel(3)
+    ? (certo ? "Isso! “Agendar exame de sangue” — o leitor de tela disse exatamente isso." : "Essa não era a opção do exame. Ouça de novo.")
+    : (mock.classList.contains("apagada") ? "Você escolheu no escuro: as três opções soavam iguais." : "Com a tela acesa é fácil. Quem usa leitor de tela não tem essa pista.");
+  transcricao.appendChild(li);
+  if(!acessivel(3)) abrirModalEm(1100);
+});
+
+var FALA_RUIM = ["Página sem título.","Agende sua consulta.","Imagem.","Imagem. Clique aqui.","Imagem. Clique aqui.","Imagem. Clique aqui."];
+var NOTA_RUIM = "Nenhum título, botão ou link encontrado na página.";
+var FALA_BOA  = ["Agendamento. Portal do Cidadão.","Título nível 1: Agende sua consulta.","Imagem: mapa com as três unidades de atendimento.","Botão: Agendar consulta médica.","Botão: Agendar exame de sangue.","Botão: Cancelar horário."];
+var NOTA_BOA  = "1 título e 3 botões encontrados — dá para ir direto a eles.";
+
+var CODIGO_RUIM = '<span class="rot">O código por trás</span>&lt;<b class="ruim">div class="titulo"</b>&gt;Agende sua consulta&lt;/div&gt;\n&lt;img src="mapa.png"<b class="ruim"> </b>&gt;\n&lt;<b class="ruim">div onclick</b>="agendar()"&gt;<b class="ruim">Clique aqui</b>&lt;/div&gt;';
+var CODIGO_BOM  = '<span class="rot">O código por trás</span>&lt;<b class="bom">h1</b>&gt;Agende sua consulta&lt;/<b class="bom">h1</b>&gt;\n&lt;img src="mapa.png" <b class="bom">alt="Mapa com as três unidades"</b>&gt;\n&lt;<b class="bom">button</b>&gt;<b class="bom">Agendar exame de sangue</b>&lt;/<b class="bom">button</b>&gt;';
+
+function transcricaoVazia(){
+  transcricao.innerHTML = '<li class="vazio">Aperte “Ouvir a página”. A fala aparece aqui em texto.</li>';
+}
+function definirLuz(acesa){
+  mock.classList.toggle("apagada", !acesa);
+  btnLuz.setAttribute("aria-pressed", String(acesa));
+  btnLuz.textContent = acesa ? "Apagar a tela" : "Acender a tela";
+}
+APLICAR[3] = function(ok){
+  montarMock(ok);
+  $("codigoHtml").innerHTML = ok ? CODIGO_BOM : CODIGO_RUIM;
+  transcricaoVazia();
+};
+RESETAR[3] = function(){ definirLuz(false); transcricaoVazia(); };
+btnLuz.addEventListener("click", function(){
+  var acender = mock.classList.contains("apagada");
+  definirLuz(acender);
+  anunciar(acender ? "Tela acesa." : "Tela apagada.");
+});
+$("btnOuvir").addEventListener("click", function(){ narrar(acessivel(3)); });
+$("btnParar").addEventListener("click", function(){ pararFala(); anunciar("Narração interrompida."); });
+
+/* Síntese de voz com reserva: se não houver voz, a transcrição aparece no mesmo ritmo. */
+var falaId = 0, falaTimers = [];
+function pararFala(){
+  falaId++;
+  falaTimers.forEach(clearTimeout); falaTimers = [];
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+}
+function vozPt(){
+  if(!window.speechSynthesis) return null;
+  var vs = window.speechSynthesis.getVoices(), i;
+  for(i=0;i<vs.length;i++) if(/^pt[-_]BR/i.test(vs[i].lang)) return vs[i];
+  for(i=0;i<vs.length;i++) if(/^pt/i.test(vs[i].lang)) return vs[i];
+  return null;
+}
+if(window.speechSynthesis) window.speechSynthesis.getVoices();
+function narrar(boa){
+  pararFala();
+  var id = falaId, linhas = boa ? FALA_BOA : FALA_RUIM, nota = boa ? NOTA_BOA : NOTA_RUIM;
+  transcricao.innerHTML = "";
+  var porTempo = false, comecou = false;
+  function mostrar(i){
+    if(id !== falaId) return;
+    var li = document.createElement("li"); li.textContent = linhas[i]; transcricao.appendChild(li);
+  }
+  function fim(){
+    if(id !== falaId) return;
+    var li = document.createElement("li"); li.className = "nota" + (boa ? " boa" : ""); li.textContent = nota;
+    transcricao.appendChild(li);
+  }
+  function seguirPorTempo(desde){
+    porTempo = true;
+    for(var k=desde;k<linhas.length;k++) falaTimers.push(setTimeout(mostrar.bind(null,k), (k-desde)*1400));
+    falaTimers.push(setTimeout(fim, (linhas.length-desde)*1400));
+  }
+  var voz = vozPt();
+  if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){ seguirPorTempo(0); return; }
+  var mostradas = 0;
+  function falar(i){
+    if(id !== falaId || porTempo) return;
+    if(i >= linhas.length){ fim(); return; }
+    var u = new SpeechSynthesisUtterance(linhas[i]);
+    u.lang = "pt-BR"; u.rate = 1.0; if(voz) u.voice = voz;
+    u.onstart = function(){ if(id !== falaId || porTempo) return; comecou = true; mostrar(i); mostradas = i+1; };
+    u.onend = function(){ falar(i+1); };
+    u.onerror = function(){ if(id !== falaId || porTempo) return; window.speechSynthesis.cancel(); seguirPorTempo(mostradas); };
+    window.speechSynthesis.speak(u);
+  }
+  falar(0);
+  falaTimers.push(setTimeout(function(){
+    if(id === falaId && !comecou && !porTempo){ window.speechSynthesis.cancel(); seguirPorTempo(0); }
+  }, 1600));
+}
+
+/* ═════════ 4 · TEXTO ALTERNATIVO ═════════ */
+var ALT_BOM = "Praia cheia em um dia de sol, com pessoas sob guarda-sóis coloridos e prédios e morros ao fundo.";
+(function desenharPraia(){
+  var g = $("praiaCena"), NS = "http://www.w3.org/2000/svg";
+  var cores = ["#D95F45","#E8B21A","#3E7CB1","#4E9E6A","#C4527F","#E07A3E"];
+  function no(t, a){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); g.appendChild(e); }
+  for(var m=0;m<9;m++) no("circle",{cx:40+m*62+(m%3)*11, cy:126+(m%3)*7, r:3.4, fill:"#2B3A44"});
+  var linhas = [[168,26],[192,24],[214,22]];
+  for(var L=0;L<linhas.length;L++){
+    var y = linhas[L][0], passo = linhas[L][1];
+    for(var x=16; x<606; x+=passo){
+      var py = y + (((x+L*7)%5)-2);
+      if((x+L)%3===0){
+        no("path",{d:"M"+(x-11)+" "+(py-13)+" a11 11 0 0 1 22 0 z", fill:cores[(x+L)%cores.length]});
+        no("rect",{x:x-0.7, y:py-13, width:1.4, height:9, fill:"#8A7A5C"});
+      }
+      no("circle",{cx:x, cy:py, r:2.9, fill:"#31424E"});
+      no("rect",{x:x-2.1, y:py+2.4, width:4.2, height:6.4, rx:1.6, fill:"#3E5361"});
+    }
+  }
+  no("path",{d:"M120 52 q7 -6 14 0 q7 -6 14 0", stroke:"#4A5560", "stroke-width":"1.8", fill:"none"});
+})();
+APLICAR[4] = function(ok){
+  $("ouvidoFoto").textContent = ok ? "“Imagem: " + ALT_BOM + "”" : "“Imagem. IMG_0347.jpg”";
+  $("fotoPraia").setAttribute("aria-label", ok ? ALT_BOM : "Foto da simulação. A descrição dela é o exercício desta tela.");
+};
+RESETAR[4] = function(){
+  document.querySelectorAll("#opcoesAlt .opcao").forEach(function(b){ b.removeAttribute("data-res"); });
+  $("msgAlt").hidden = true;
+};
+document.querySelectorAll("#opcoesAlt .opcao").forEach(function(b){
+  b.addEventListener("click", function(){
+    var k = b.getAttribute("data-alt"), m = $("msgAlt");
+    document.querySelectorAll("#opcoesAlt .opcao").forEach(function(o){ o.removeAttribute("data-res"); });
+    b.setAttribute("data-res", k === "c" ? "certo" : "errado");
+    m.hidden = false;
+    if(k === "c"){ m.className = "msg msg--ok"; m.textContent = "Essa descreve o que importa: o quê, onde, quem e fazendo o quê."; }
+    else if(k === "b"){ m.className = "msg msg--erro"; m.textContent = "“Praia” existe e o validador aprova — mas não conta quase nada."; }
+    else { m.className = "msg msg--erro"; m.textContent = "Nome de arquivo não descreve nada para quem não vê."; }
+    if(!acessivel(4)) abrirModalEm(1300);
+  });
+});
+
+/* ═════════ 5 · VÍDEO ═════════ */
+var LEGENDAS = ["Bem-vindo ao agendamento de consultas.","No dia do atendimento, chegue 30 minutos antes.","Traga um documento oficial com foto.","Em caso de dúvida, procure a ouvidoria."];
+var timersVideo = [];
+function pararVideo(){ timersVideo.forEach(clearTimeout); timersVideo = []; $("palco").classList.remove("tocando"); $("legenda").textContent = ""; }
+APLICAR[5] = function(ok){
+  $("legenda").hidden = !ok;
+  $("playerInfo").textContent = ok ? "Legenda ativada · transcrição disponível" : "Sem legenda · sem transcrição · sem Libras";
+};
+RESETAR[5] = function(){
+  document.querySelectorAll("[data-doc]").forEach(function(b){ b.removeAttribute("data-res"); });
+  $("msgVideo").hidden = true;
+};
+$("btnPlay").addEventListener("click", function(){
+  pararVideo();
+  var ok = acessivel(5);
+  $("palco").classList.add("tocando");
+  LEGENDAS.forEach(function(l, i){ timersVideo.push(setTimeout(function(){ if(ok) $("legenda").textContent = l; }, i*1900)); });
+  timersVideo.push(setTimeout(pararVideo, LEGENDAS.length*1900));
+  anunciar(ok ? "Vídeo com legenda em reprodução." : "Vídeo em reprodução, sem som e sem legenda.");
+});
+document.querySelectorAll("[data-doc]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var certo = b.getAttribute("data-doc") === "certo", m = $("msgVideo"), ok = acessivel(5);
+    document.querySelectorAll("[data-doc]").forEach(function(o){ o.removeAttribute("data-res"); });
+    m.hidden = false;
+    if(!ok){
+      m.className = "msg"; m.textContent = "Você chutou: não havia como saber.";
+      abrirModalEm(1000);
+    } else {
+      b.setAttribute("data-res", certo ? "certo" : "errado");
+      m.className = certo ? "msg msg--ok" : "msg msg--erro";
+      m.textContent = certo ? "Isso! A legenda disse: “Traga um documento oficial com foto.”" : "Não. Reproduza de novo e leia a legenda.";
+    }
+  });
+});
+
+/* ═════════ 6 · FORMULÁRIO ═════════ */
+var ROTULOS_RUINS = ["Nome","CPF do titular","NIS/PIS/PASEP conf. CadÚnico"];
+var ROTULOS_BONS  = ["Nome completo","CPF (só os 11 números)","Número do NIS (opcional)"];
+var CAMPOS = ["fA","fB","fC"], ROTS = ["lbA","lbB","lbC"];
+var restante = 20, tickCrono = null, cronoIniciado = false;
+function pintarRelogio(){
+  var r = $("relogio");
+  if(acessivel(6)){ r.className = "relogio ok"; r.textContent = "✓ Sem limite de tempo"; return; }
+  r.className = "relogio"; r.textContent = "⏱ 00:" + (restante < 10 ? "0" : "") + Math.max(0,restante);
+}
+function pararCronometro(){ if(tickCrono){ clearInterval(tickCrono); tickCrono = null; } }
+function limparForm(){
+  CAMPOS.forEach(function(id){ $(id).value = ""; $(id).removeAttribute("aria-invalid"); });
+  $("msgForm").hidden = true; $("ouvidoForm").textContent = "— clique em um campo —";
+}
+APLICAR[6] = function(ok){
+  pararCronometro(); cronoIniciado = false; restante = 20;
+  ROTS.forEach(function(id, i){
+    var l = $(id);
+    l.textContent = ok ? ROTULOS_BONS[i] : ROTULOS_RUINS[i];
+    if(ok) l.setAttribute("for", l.getAttribute("data-para")); else l.removeAttribute("for");   /* eMAG 6.2 */
+  });
+  limparForm(); pintarRelogio();
+};
+RESETAR[6] = function(){ APLICAR[6](false); };
+$("formGrade").addEventListener("focusin", function(e){
+  var i = CAMPOS.indexOf(e.target.id); if(i < 0) return;
+  $("ouvidoForm").textContent = acessivel(6)
+    ? "“" + ROTULOS_BONS[i] + ". Caixa de edição." + (i < 2 ? " Obrigatório." : "") + "”"
+    : "“Caixa de edição. Em branco.”";
+  if(!acessivel(6) && !cronoIniciado){
+    cronoIniciado = true;
+    tickCrono = setInterval(function(){
+      restante--; pintarRelogio();
+      if(restante <= 0){
+        pararCronometro();
+        CAMPOS.forEach(function(id){ $(id).value = ""; });
+        mostrarMsgForm("msg msg--erro", "Sessão expirada. Erro 0x8007.");
+        abrirModalEm(1000);
+      }
+    }, 1000);
+    anunciar("O cronômetro começou: 20 segundos.");
+  }
+});
+function mostrarMsgForm(cls, html){ var m = $("msgForm"); m.className = cls; m.innerHTML = html; m.hidden = false; }
+$("btnEnviar").addEventListener("click", function(){
+  if(!acessivel(6)){
+    pararCronometro();
+    mostrarMsgForm("msg msg--erro", "Erro 0x8007. Verifique os dados.");
+    abrirModalEm(1100);
+    return;
+  }
+  var erros = [], primeiro = null;
+  CAMPOS.forEach(function(id){ $(id).removeAttribute("aria-invalid"); });
+  if(!$("fA").value.trim()){ erros.push("Preencha o <strong>nome completo</strong>."); $("fA").setAttribute("aria-invalid","true"); primeiro = primeiro || $("fA"); }
+  var cpf = $("fB").value.replace(/\D/g,"");
+  if(cpf.length !== 11){ erros.push("O <strong>CPF</strong> precisa ter 11 números — você digitou " + cpf.length + "."); $("fB").setAttribute("aria-invalid","true"); primeiro = primeiro || $("fB"); }
+  if(erros.length){ mostrarMsgForm("msg msg--erro", erros.join("<br>")); primeiro.focus(); }
+  else mostrarMsgForm("msg msg--ok", "Cadastro enviado. Obrigado!");
+});
+
+/* ═════════ QR CODE DO ENCERRAMENTO ═════════
+   Gerador próprio (modo byte, correção L, versões 1 a 10), sem biblioteca nem serviço externo. */
+function qrModules(texto){
+  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  var x = 1, i;
+  for(i=0;i<255;i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 0x100) x ^= 0x11D; }
+  for(i=255;i<512;i++) EXP[i] = EXP[i-255];
+  function mul(a,b){ return (a===0||b===0) ? 0 : EXP[LOG[a]+LOG[b]]; }
+
+  function gerarPolinomio(grau){
+    var p = [1];
+    for(var g=0;g<grau;g++){
+      var novo = [];
+      for(var z=0;z<=p.length;z++) novo.push(0);
+      for(var j=0;j<p.length;j++){
+        novo[j] ^= p[j];
+        novo[j+1] ^= mul(p[j], EXP[g]);
+      }
+      p = novo;
+    }
+    return p;
+  }
+  function corrigir(dados, nEC){
+    var gen = gerarPolinomio(nEC), res = [], k;
+    for(k=0;k<nEC;k++) res.push(0);
+    for(k=0;k<dados.length;k++){
+      var fator = dados[k] ^ res[0];
+      res.shift(); res.push(0);
+      for(var j=0;j<nEC;j++) res[j] ^= mul(gen[j+1], fator);
+    }
+    return res;
+  }
+
+  var TOTAL_DADOS = [19,34,55,80,108,136,156,194,232,274];
+  var EC_BLOCO    = [7,10,15,20,26,18,20,24,30,18];
+  var N_BLOCOS    = [1,1,1,1,1,2,2,2,2,4];
+  var ALINHA      = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var RESTO       = [0,7,7,7,7,7,0,0,0,0];
+  var FORMATO_L   = ["111011111000100","111001011110011","111110110101010","111100010011101",
+                     "110011000101111","110001100011000","110110001000001","110100101110110"];
+  var INFO_VERSAO = {7:"000111110010010100",8:"001000010110111100",
+                     9:"001001101010011001",10:"001010010011010011"};
+
+  /* UTF-8 */
+  var bytes = [];
+  for(i=0;i<texto.length;i++){
+    var c = texto.charCodeAt(i);
+    if(c < 0x80) bytes.push(c);
+    else if(c < 0x800) bytes.push(0xC0|(c>>6), 0x80|(c&63));
+    else if(c >= 0xD800 && c <= 0xDBFF && i+1 < texto.length){
+      var c2 = texto.charCodeAt(++i);
+      var cp = 0x10000 + ((c-0xD800)<<10) + (c2-0xDC00);
+      bytes.push(0xF0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63));
+    }
+    else bytes.push(0xE0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+  }
+
+  var versao = 0;
+  for(var v=1; v<=10; v++){
+    var cc = (v < 10) ? 8 : 16;
+    if(4 + cc + 8*bytes.length <= TOTAL_DADOS[v-1]*8){ versao = v; break; }
+  }
+  if(!versao) return null;
+
+  var idx = versao-1, nDados = TOTAL_DADOS[idx], nEC = EC_BLOCO[idx], nBlocos = N_BLOCOS[idx];
+  var bits = [];
+  function push(valor, n){ for(var k=n-1;k>=0;k--) bits.push((valor>>k)&1); }
+  push(4,4);
+  push(bytes.length, versao < 10 ? 8 : 16);
+  for(i=0;i<bytes.length;i++) push(bytes[i],8);
+  push(0, Math.min(4, nDados*8 - bits.length));
+  while(bits.length % 8) bits.push(0);
+  var pads = [0xEC,0x11], p = 0;
+  while(bits.length < nDados*8) push(pads[p++ % 2], 8);
+
+  var cw = [];
+  for(i=0;i<bits.length;i+=8){
+    var byte = 0;
+    for(var r=0;r<8;r++) byte = (byte<<1) | bits[i+r];
+    cw.push(byte);
+  }
+
+  var curtos = nBlocos - (nDados % nBlocos), tamCurto = Math.floor(nDados / nBlocos);
+  var blocosDados = [], blocosEC = [], pos = 0;
+  for(i=0;i<nBlocos;i++){
+    var tam = tamCurto + (i < curtos ? 0 : 1);
+    var bloco = cw.slice(pos, pos+tam); pos += tam;
+    blocosDados.push(bloco);
+    blocosEC.push(corrigir(bloco, nEC));
+  }
+  var ordenados = [], col, bl;
+  for(col=0; col<=tamCurto; col++)
+    for(bl=0; bl<nBlocos; bl++)
+      if(col < blocosDados[bl].length) ordenados.push(blocosDados[bl][col]);
+  for(col=0; col<nEC; col++)
+    for(bl=0; bl<nBlocos; bl++) ordenados.push(blocosEC[bl][col]);
+
+  var fluxo = [];
+  for(i=0;i<ordenados.length;i++) for(var g2=7;g2>=0;g2--) fluxo.push((ordenados[i]>>g2)&1);
+  for(i=0;i<RESTO[idx];i++) fluxo.push(0);
+
+  var n = versao*4 + 17, mod = [], fixo = [], y;
+  for(y=0;y<n;y++){
+    var la = [], lb = [];
+    for(var q=0;q<n;q++){ la.push(0); lb.push(false); }
+    mod.push(la); fixo.push(lb);
+  }
+  function set(yy,xx,valor){ if(yy<0||yy>=n||xx<0||xx>=n) return; mod[yy][xx] = valor?1:0; fixo[yy][xx] = true; }
+
+  function finder(y0,x0){
+    for(var dy=-1;dy<=7;dy++) for(var dx=-1;dx<=7;dx++){
+      var dentro = (dy>=0&&dy<=6&&dx>=0&&dx<=6);
+      var escuro = dentro && (dy===0||dy===6||dx===0||dx===6||(dy>=2&&dy<=4&&dx>=2&&dx<=4));
+      set(y0+dy, x0+dx, escuro);
+    }
+  }
+  finder(0,0); finder(0,n-7); finder(n-7,0);
+
+  var centros = ALINHA[idx];
+  for(i=0;i<centros.length;i++) for(var j2=0;j2<centros.length;j2++){
+    var cy = centros[i], cx = centros[j2];
+    if((cy===6&&cx===6)||(cy===6&&cx===n-7)||(cy===n-7&&cx===6)) continue;
+    for(var dy2=-2;dy2<=2;dy2++) for(var dx2=-2;dx2<=2;dx2++)
+      set(cy+dy2, cx+dx2, Math.max(Math.abs(dy2),Math.abs(dx2)) !== 1);
+  }
+  for(i=8;i<n-8;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  set(n-8,8,true);
+  for(i=0;i<9;i++){ if(!fixo[8][i]) set(8,i,false); if(!fixo[i][8]) set(i,8,false); }
+  for(i=0;i<8;i++){ if(!fixo[8][n-1-i]) set(8,n-1-i,false); if(!fixo[n-1-i][8]) set(n-1-i,8,false); }
+  if(versao >= 7) for(i=0;i<18;i++){
+    set(n-11 + (i%3), Math.floor(i/3), false);
+    set(Math.floor(i/3), n-11 + (i%3), false);
+  }
+
+  var bit = 0, subindo = true;
+  for(var colD = n-1; colD > 0; colD -= 2){
+    if(colD === 6) colD = 5;
+    for(var passo=0; passo<n; passo++){
+      var linha = subindo ? (n-1-passo) : passo;
+      for(var d=0; d<2; d++){
+        var xx = colD - d;
+        if(fixo[linha][xx]) continue;
+        mod[linha][xx] = (bit < fluxo.length) ? fluxo[bit] : 0;
+        bit++;
+      }
+    }
+    subindo = !subindo;
+  }
+
+  function mascara(m,yy,xx){
+    switch(m){
+      case 0: return (yy+xx)%2===0;
+      case 1: return yy%2===0;
+      case 2: return xx%3===0;
+      case 3: return (yy+xx)%3===0;
+      case 4: return (Math.floor(yy/2)+Math.floor(xx/3))%2===0;
+      case 5: return (yy*xx)%2 + (yy*xx)%3 === 0;
+      case 6: return ((yy*xx)%2 + (yy*xx)%3)%2===0;
+      default: return ((yy+xx)%2 + (yy*xx)%3)%2===0;
+    }
+  }
+  function penalidade(g){
+    var total = 0, escuros = 0, yy, xx, run, ant;
+    for(yy=0;yy<n;yy++){
+      run = 1; ant = g[yy][0];
+      for(xx=1;xx<n;xx++){
+        if(g[yy][xx]===ant) run++;
+        else { if(run>=5) total += 3 + (run-5); run = 1; ant = g[yy][xx]; }
+      }
+      if(run>=5) total += 3 + (run-5);
+    }
+    for(xx=0;xx<n;xx++){
+      run = 1; ant = g[0][xx];
+      for(yy=1;yy<n;yy++){
+        if(g[yy][xx]===ant) run++;
+        else { if(run>=5) total += 3 + (run-5); run = 1; ant = g[yy][xx]; }
+      }
+      if(run>=5) total += 3 + (run-5);
+    }
+    for(yy=0;yy<n-1;yy++) for(xx=0;xx<n-1;xx++){
+      var s = g[yy][xx]+g[yy][xx+1]+g[yy+1][xx]+g[yy+1][xx+1];
+      if(s===0||s===4) total += 3;
+    }
+    var a1 = [1,0,1,1,1,0,1,0,0,0,0], a2 = [0,0,0,0,1,0,1,1,1,0,1];
+    function varre(pega){
+      for(var k=0;k+11<=n;k++){
+        var ok1 = true, ok2 = true;
+        for(var j=0;j<11;j++){
+          var val = pega(k+j);
+          if(val !== a1[j]) ok1 = false;
+          if(val !== a2[j]) ok2 = false;
+        }
+        if(ok1||ok2) total += 40;
+      }
+    }
+    for(yy=0;yy<n;yy++) varre((function(f){ return function(k){ return g[f][k]; }; })(yy));
+    for(xx=0;xx<n;xx++) varre((function(f){ return function(k){ return g[k][f]; }; })(xx));
+    for(yy=0;yy<n;yy++) for(xx=0;xx<n;xx++) escuros += g[yy][xx];
+    total += Math.floor(Math.abs(escuros*100/(n*n) - 50)/5)*10;
+    return total;
+  }
+  function aplicarFormato(g, m){
+    var fb = FORMATO_L[m], k;
+    for(k=0;k<15;k++){
+      var vb = fb.charAt(k) === "1" ? 1 : 0;
+      if(k < 6)       g[8][k] = vb;
+      else if(k === 6) g[8][7] = vb;
+      else if(k === 7) g[8][8] = vb;
+      else if(k === 8) g[7][8] = vb;
+      else             g[14-k][8] = vb;
+      if(k < 7) g[n-1-k][8] = vb;
+      else      g[8][n-15+k] = vb;
+    }
+    g[n-8][8] = 1;
+    if(versao >= 7){
+      var vv = INFO_VERSAO[versao];
+      for(k=0;k<18;k++){
+        var bv = vv.charAt(17-k) === "1" ? 1 : 0;
+        g[n-11 + (k%3)][Math.floor(k/3)] = bv;
+        g[Math.floor(k/3)][n-11 + (k%3)] = bv;
+      }
+    }
+  }
+
+  var melhor = null, melhorNota = Infinity;
+  for(var m2=0;m2<8;m2++){
+    var g3 = [];
+    for(var y3=0;y3<n;y3++){
+      var l3 = [];
+      for(var x3=0;x3<n;x3++)
+        l3.push(fixo[y3][x3] ? mod[y3][x3] : (mod[y3][x3] ^ (mascara(m2,y3,x3)?1:0)));
+      g3.push(l3);
+    }
+    aplicarFormato(g3, m2);
+    var nota = penalidade(g3);
+    if(nota < melhorNota){ melhorNota = nota; melhor = g3; }
+  }
+  return { modulos: melhor, tamanho: n };
+}
+
+function desenharQr(){
+  var alvo = document.getElementById("qrAlvo");
+  if(!alvo || alvo.getAttribute("data-pronto") === "1") return;
+  var local = (location.protocol === "file:");
+  var url = local ? location.href : (location.origin + location.pathname);
+  document.getElementById("qrEndereco").textContent = url;
+
+  var r = qrModules(url);
+  if(!r){
+    alvo.textContent = "Endereço longo demais para o código; use o texto ao lado.";
+    return;
+  }
+  var borda = 4, lado = r.tamanho + borda*2, caminho = "";
+  for(var y=0;y<r.tamanho;y++) for(var x=0;x<r.tamanho;x++)
+    if(r.modulos[y][x]) caminho += "M" + (x+borda) + " " + (y+borda) + "h1v1h-1z";
+
+  alvo.innerHTML =
+    '<svg viewBox="0 0 ' + lado + ' ' + lado + '" role="img" ' +
+    'aria-label="Código QR com o endereço desta página, transcrito ao lado em texto." ' +
+    'shape-rendering="crispEdges"><rect width="' + lado + '" height="' + lado + '" fill="#FFFFFF"/>' +
+    '<path d="' + caminho + '" fill="#10203F"/></svg>';
+  alvo.setAttribute("data-pronto","1");
+
+  if(local){
+    var nota = document.createElement("p");
+    nota.style.cssText = "font-size:.78rem;color:var(--sinal);margin:.6rem 0 0;max-width:22ch";
+    nota.textContent = "Esta cópia está aberta como arquivo local: o código só funcionará em outro aparelho depois de publicada.";
+    alvo.appendChild(nota);
+  }
+}
+
+/* #cena-3 no endereço abre direto naquela tela (útil para ensaiar ou retomar a apresentação) */
+var inicio = /^#cena-(\d+)$/.exec(location.hash);
+irPara(inicio ? Math.min(parseInt(inicio[1],10), CENAS.length-1) : 0);
+if(inicio) window.addEventListener("load", function(){ window.scrollTo(0,0); });
+
+/* Guarda a página para funcionar sem rede depois da primeira visita (só em HTTPS). */
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("../sw.js", { scope:"../" }).catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,18 @@ uma recomendação numerada do eMAG. No fim vem a virada: nada ali era bug, tudo
 
 ---
 
+## Versão para apresentação (`v2/`)
+
+`v2/index.html` é uma versão enxuta, feita para apresentar em congresso. São 6 barreiras
+(contraste e cor, só teclado, leitor de tela e HTML semântico, imagem sem descrição,
+vídeo sem legenda e formulário com pressa), cada uma no mesmo modelo: **o que você vai
+fazer**, **o que esta tela simula** e a simulação logo abaixo, com a chave *Com barreira /
+Corrigida*. O botão **Ver o que deu errado** (ou a tecla <kbd>E</kbd>) abre um modal com a
+frase principal da tela, os erros, quem é afetado e como corrigir. Para abrir direto numa
+tela, use `v2/#cena-3`. A versão completa continua no `index.html` da raiz.
+
+---
+
 ## Como executar
 
 **Publicado:** basta abrir o endereço do GitHub Pages. Não há build, servidor, banco nem dependências.
