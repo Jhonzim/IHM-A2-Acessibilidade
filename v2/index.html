@@ -252,6 +252,32 @@ input[type=text]{font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;bor
 .modal__acoes{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:46rem){.modal__duo{grid-template-columns:1fr}.erros li{grid-template-columns:2rem 1fr}.erros li .chips{grid-column:2}}
 
+/* ——— celular e telas pequenas ——— */
+.kb-toque,.so-toque{display:none}
+@media (hover:none) and (pointer:coarse){
+  .kb-toque{display:flex;gap:.6rem;flex-wrap:wrap}
+  .so-toque{display:inline}
+  .rodape__teclas{display:none}
+}
+.kb-toque .btn{min-width:7rem;font-size:1.05rem;padding:.7rem 1rem}
+@media(max-width:40rem){
+  body{font-size:17px}
+  main{padding:.7rem 1rem 6rem}
+  .passos{display:none}
+  .topo{justify-content:space-between}
+  .rodape{grid-template-columns:auto 1fr auto;gap:.5rem;padding:.5rem .7rem}
+  .rodape__titulo{display:none}
+  .rodape .rot-l{display:none}
+  .rodape .btn{padding:.7rem .9rem;font-size:1rem}
+  .sim__corpo{padding:.8rem .8rem}
+  .sim__barra{padding:.45rem .7rem}
+  .abertura{padding-top:1rem}
+  .revelacao{padding:1rem 1.1rem}
+  .validador{grid-template-columns:1fr;gap:.4rem}
+  .placar li{gap:.1rem;padding:.45rem 0}
+  .modal__dentro{padding:1rem 1.1rem 1.2rem}
+  .modal__acoes .btn{flex:1}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -319,7 +345,7 @@ input[type=text]{font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;bor
 <section id="cena-2" hidden aria-labelledby="t2">
   <div class="cena__topo"><p class="olho">Barreira 2 de 6 · Operável</p><h2 id="t2">Navegar só pelo teclado</h2></div>
   <div class="contexto">
-    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Chegar ao botão “Avançar” usando só a tecla Tab e o Enter.</p></div>
+    <div class="ctx"><p class="ctx__rotulo"><span class="ctx__n">1</span>O que você vai fazer</p><p class="ctx__texto">Chegar ao botão “Avançar” usando só a tecla Tab e o Enter.<span class="so-toque"> No celular, use os botões Tab e Enter da simulação.</span></p></div>
     <div class="ctx ctx--simula"><p class="ctx__rotulo"><span class="ctx__n">2</span>O que esta tela simula</p><p class="ctx__texto">Quem não usa mouse: pessoas com deficiência motora, com tremor ou que usam leitor de tela.</p></div>
   </div>
   <div class="sim" data-cena="2" data-estado="barreira">
@@ -331,6 +357,10 @@ input[type=text]{font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;bor
       <div class="kb-controle">
         <button type="button" class="btn" id="btnIniciarTab">Começar aqui</button>
         <p class="contador">Tabs pressionados: <strong id="contaTab">0</strong></p>
+        <div class="kb-toque" role="group" aria-label="Teclado na tela">
+          <button type="button" class="btn btn--vazio" id="btnToqueTab">Tab ⇥</button>
+          <button type="button" class="btn btn--vazio" id="btnToqueEnter">Enter ↵</button>
+        </div>
       </div>
       <div class="kb-area sem-mouse sem-foco" id="kbArea" tabindex="-1">
         <a href="#kbConteudo" class="kb-pular" id="kbPular" hidden>Pular para o conteúdo</a>
@@ -530,10 +560,10 @@ input[type=text]{font-family:var(--sans);font-size:1rem;padding:.55rem .7rem;bor
 </main>
 
 <nav class="rodape" id="controles" aria-label="Navegação entre as telas">
-  <button type="button" class="btn btn--vazio" id="btnVoltar">← Anterior</button>
+  <button type="button" class="btn btn--vazio" id="btnVoltar" aria-label="Tela anterior">←<span class="rot-l"> Anterior</span></button>
   <span class="rodape__titulo"><span id="tituloCena"></span><span class="rodape__teclas" aria-hidden="true">← → navegar · E explicação</span></span>
   <button type="button" class="btn btn--alerta" id="btnProblema">Ver o que deu errado</button>
-  <button type="button" class="btn" id="btnAvancar">Próxima →</button>
+  <button type="button" class="btn" id="btnAvancar" aria-label="Próxima tela"><span class="rot-l">Próxima </span>→</button>
 </nav>
 
 <dialog class="modal" id="modal" aria-labelledby="modalFrase">
@@ -809,16 +839,35 @@ var linksMenu = ITENS_MENU.map(function(nome){
 var ORDEM_RUIM = [4,9,1,7,11,2,6,0,10,3,8,5].map(function(i){ return linksMenu[i]; }).concat([kbAvancar]);
 
 function pintarTabs(){ $("contaTab").textContent = tabs; }
+var kbAtual = null;   /* elemento onde o "foco" da simulação está (também para os botões de toque) */
+kbArea.addEventListener("focusin", function(e){ if(e.target !== kbArea) kbAtual = e.target; });
+function ordemAtual(){ return acessivel(2) ? [kbPular].concat(linksMenu, [kbAvancar]) : ORDEM_RUIM; }
+function kbMover(voltar){
+  var l = ordemAtual(), n = l.length, p;
+  if(kbAtual === $("kbConteudo")) p = l.indexOf(kbAvancar);
+  else { var i = l.indexOf(kbAtual); p = voltar ? (i <= 0 ? n-1 : i-1) : (i + 1) % n; }
+  tabs++; pintarTabs();
+  kbAtual = l[p]; kbAtual.focus();
+}
+/* os botões de toque não roubam o foco do item atual */
+["btnToqueTab","btnToqueEnter"].forEach(function(id){
+  $(id).addEventListener("mousedown", function(e){ e.preventDefault(); });
+});
+$("btnToqueTab").addEventListener("click", function(){ kbMover(false); });
+$("btnToqueEnter").addEventListener("click", function(){
+  if(kbAtual && kbArea.contains(kbAtual)) kbAtual.click();
+  else kbFeedback.textContent = "Aperte Tab primeiro para entrar na página.";
+});
 APLICAR[2] = function(ok){
   kbArea.classList.toggle("sem-mouse", !ok);
   kbArea.classList.toggle("sem-foco", !ok);
   kbPular.hidden = !ok;
   ORDEM_RUIM.forEach(function(el){ if(ok) el.removeAttribute("tabindex"); else el.setAttribute("tabindex","-1"); });
-  tabs = 0; pintarTabs(); kbFeedback.textContent = "";
+  tabs = 0; pintarTabs(); kbFeedback.textContent = ""; kbAtual = null;
 };
-RESETAR[2] = function(){ tabs = 0; pintarTabs(); kbFeedback.textContent = ""; };
+RESETAR[2] = function(){ tabs = 0; pintarTabs(); kbFeedback.textContent = ""; kbAtual = null; };
 $("btnIniciarTab").addEventListener("click", function(){
-  tabs = 0; pintarTabs();
+  tabs = 0; pintarTabs(); kbAtual = null;
   kbFeedback.textContent = "Pronto. Agora use só a tecla Tab (e Enter para escolher).";
   kbArea.focus();
 });
@@ -828,14 +877,12 @@ kbArea.addEventListener("click", function(){
 document.addEventListener("keydown", function(e){
   if(e.key !== "Tab" || atual !== 2 || modal.open) return;
   if(!kbArea.contains(document.activeElement)) return;
-  tabs++; pintarTabs();
-  if(acessivel(2)) return;                     /* versão corrigida: ordem natural do HTML */
+  if(acessivel(2)){ tabs++; pintarTabs(); return; }   /* versão corrigida: ordem natural do HTML */
   e.preventDefault();
-  var i = ORDEM_RUIM.indexOf(document.activeElement), n = ORDEM_RUIM.length;
-  var prox = e.shiftKey ? (i <= 0 ? n-1 : i-1) : (i + 1) % n;
-  ORDEM_RUIM[prox].focus();
+  kbAtual = document.activeElement;
+  kbMover(e.shiftKey);
 }, true);
-kbPular.addEventListener("click", function(e){ e.preventDefault(); $("kbConteudo").focus(); });
+kbPular.addEventListener("click", function(e){ e.preventDefault(); $("kbConteudo").focus(); kbAtual = $("kbConteudo"); });
 kbAvancar.addEventListener("click", function(){
   if(acessivel(2)){
     kbFeedback.textContent = "Chegou! Foram " + tabs + " Tabs — e você viu o caminho o tempo todo.";
